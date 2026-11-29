@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SWLOR.NWN.API.NWScript.Enum;
 
 namespace SWLOR.Game.Server.Entity
 {
@@ -24,6 +25,7 @@ namespace SWLOR.Game.Server.Entity
     {
         public string Tag { get; set; }
         public string Resref { get; set; }
+        public ObjectType Type { get; set; }
         public int MatchIndex { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
@@ -34,6 +36,8 @@ namespace SWLOR.Game.Server.Entity
         {
             Tag = string.Empty;
             Resref = string.Empty;
+            // default to placeable for backwards compatibility
+            Type = ObjectType.Placeable;
         }
     }
 }

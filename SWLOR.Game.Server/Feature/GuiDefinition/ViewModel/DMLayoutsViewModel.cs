@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
 using SWLOR.Game.Server.Entity;
@@ -29,8 +30,10 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
         private const int EditingClaimStaleSeconds = 120;
         private bool _skipPaginationSearch;
         private int SelectedEntryIndex { get; set; }
-        private readonly List<uint> _allEntries = new();
-        private readonly List<string> _allEntryDisplayNames = new();
+        private ObjectType SelectedType { get; set; }
+        private readonly ImmutableList<ObjectType> _supportedObjectTypes = ImmutableList.Create(ObjectType.Placeable, ObjectType.Creature);
+        private readonly Dictionary<ObjectType, List<uint>> _allEntries = new();
+        private readonly Dictionary<ObjectType, List<string>> _allEntryDisplayNames = new();
         private readonly List<uint> _entries = new();
         private readonly List<string> _entryDisplayNames = new();
         private readonly List<string> _layoutIds = new();
@@ -49,12 +52,18 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             set => Set(value);
         }
 
-        public int SelectedType
+        public int SelectedTypeIndex 
         {
             get => Get<int>();
             set 
             { 
                 Set(value);
+                SelectedType = (DMBlueprintCategory)value switch
+                {
+                    DMBlueprintCategory.Creatures => ObjectType.Creature,
+                    DMBlueprintCategory.Placeables => ObjectType.Placeable,
+                    _ => throw new Exception("Misconfigured GUI defintion: index out of bounds"),
+                };
                 RebuildEntries();
                 Search();
             }
@@ -131,7 +140,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _skipPaginationSearch = true;
             Instructions = string.Empty;
             InstructionColor = GuiColor.Green;
-            SelectedType = (int)ObjectType.Placeable;
+            SelectedTypeIndex = (int)DMBlueprintCategory.Placeables;
             _highlightedEntry = OBJECT_INVALID;
             SelectedEntryIndex = -1;
             SelectedPageIndex = 0;
@@ -149,7 +158,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             Search();
             LoadLayouts();
 
-            WatchOnClient(model => model.SelectedType);
+            WatchOnClient(model => model.SelectedTypeIndex);
             WatchOnClient(model => model.SelectedPageIndex);
             WatchOnClient(model => model.SearchText);
             WatchOnClient(model => model.LayoutName);
@@ -203,11 +212,17 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _allEntries.Clear();
             _allEntryDisplayNames.Clear();
 
+            foreach (var supportedType in _supportedObjectTypes)
+            {
+                _allEntries.Add(supportedType, new());
+                _allEntryDisplayNames.Add(supportedType, new());
+            }
+
             var area = GetArea(Player);
             for (var obj = GetFirstObjectInArea(area); GetIsObjectValid(obj); obj = GetNextObjectInArea(area))
             {
-
-                if (GetObjectType(obj) != (ObjectType)SelectedType)
+                var objType = GetObjectType(obj);
+                if (!_supportedObjectTypes.Contains(objType))
                     continue;
 
                 if (!DMActions.IsDMSpawnedObject(obj))
@@ -217,8 +232,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 if (string.IsNullOrWhiteSpace(objectName))
                     objectName = GetResRef(obj);
 
-                _allEntries.Add(obj);
-                _allEntryDisplayNames.Add($"{objectName} [{GetTag(obj)}]");
+                _allEntries[objType].Add(obj);
+                _allEntryDisplayNames[objType].Add($"{objectName} [{GetTag(obj)}]");
             }
         }
 
@@ -233,12 +248,15 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             SelectedEntryIndex = -1;
             IsEntrySelected = false;
 
-            var filteredIndexes = Enumerable.Range(0, _allEntries.Count);
+            var allSelectedEntries = _allEntries[SelectedType];
+            var allSelectedEntryDisplayNames = _allEntryDisplayNames[SelectedType];
+
+            var filteredIndexes = Enumerable.Range(0, allSelectedEntries.Count);
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
                 var searchUpper = GetStringUpperCase(SearchText);
                 filteredIndexes = filteredIndexes.Where(x =>
-                    GetStringUpperCase(_allEntryDisplayNames[x]).Contains(searchUpper));
+                    GetStringUpperCase(allSelectedEntryDisplayNames[x]).Contains(searchUpper));
             }
 
             var indexList = filteredIndexes.ToList();
@@ -248,18 +266,19 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
             foreach (var index in pageIndexes)
             {
-                _entries.Add(_allEntries[index]);
-                _entryDisplayNames.Add(_allEntryDisplayNames[index]);
-                entryNames.Add(_allEntryDisplayNames[index]);
+                _entries.Add(allSelectedEntries[index]);
+                _entryDisplayNames.Add(allSelectedEntryDisplayNames[index]);
+                entryNames.Add(allSelectedEntryDisplayNames[index]);
                 entryToggles.Add(false);
             }
 
             EntryNames = entryNames;
             EntryToggles = entryToggles;
 
-            if (_allEntries.Count <= 0)
+            if (allSelectedEntries.Count <= 0)
             {
-                Instructions = "No DM-spawned objects found in this area.";
+                var entriesDescription = SelectedType == ObjectType.Placeable? "placeables" : "creatures";
+                Instructions = $"No DM-spawned {entriesDescription} found in this area.";
                 InstructionColor = GuiColor.Red;
             }
             else if (_entries.Count <= 0)
@@ -401,7 +420,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             DMPresence.ToggleWindow(Player, GuiWindowType.DMBattleGrid);
         };
 
-        public Action OnRefreshPlaceables() => () =>
+        public Action OnRefreshEntries() => () =>
         {
             RebuildEntries();
             Search();
@@ -502,27 +521,31 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             var entries = new List<DMAreaPlaceableLayoutEntry>();
             var groupedCounts = new Dictionary<string, int>();
 
-            foreach (var entry in _allEntries)
+            foreach ((var type, var entryList) in _allEntries)
             {
-                var tag = GetTag(entry);
-                var resref = GetResRef(entry);
-                var key = $"{tag}|{resref}";
-                if (!groupedCounts.ContainsKey(key))
-                    groupedCounts[key] = 0;
-
-                var position = GetPosition(entry);
-                var facing = GetFacing(entry);
-                entries.Add(new DMAreaPlaceableLayoutEntry
+                foreach (var entry in entryList)
                 {
-                    Tag = tag,
-                    Resref = resref,
-                    MatchIndex = groupedCounts[key],
-                    X = position.X,
-                    Y = position.Y,
-                    Z = position.Z,
-                    Facing = facing
-                });
-                groupedCounts[key]++;
+                    var tag = GetTag(entry);
+                    var resref = GetResRef(entry);
+                    var key = $"{tag}|{resref}";
+                    if (!groupedCounts.ContainsKey(key))
+                        groupedCounts[key] = 0;
+
+                    var position = GetPosition(entry);
+                    var facing = GetFacing(entry);
+                    entries.Add(new DMAreaPlaceableLayoutEntry
+                    {
+                        Tag = tag,
+                        Resref = resref,
+                        Type = type,
+                        MatchIndex = groupedCounts[key],
+                        X = position.X,
+                        Y = position.Y,
+                        Z = position.Z,
+                        Facing = facing
+                    });
+                    groupedCounts[key]++;
+                }
             }
 
             return entries;
@@ -593,7 +616,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 existing.Entries = entries;
                 DB.Set(existing);
                 LoadLayouts();
-                Instructions = $"Layout '{layoutName}' saved ({entries.Count} placeables).";
+                Instructions = $"Layout '{layoutName}' saved ({entries.Count} spawns).";
                 InstructionColor = GuiColor.Green;
             }
             catch (Exception ex)
@@ -645,7 +668,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 return;
             }
 
-            var groupedPlaceables = new Dictionary<string, List<uint>>();
+            var groupedSpawns = new Dictionary<string, List<uint>>();
             var dungeonMaster = Player;
             if (GetIsDMPossessed(dungeonMaster))
             {
@@ -658,16 +681,16 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             var dmName = GetName(dungeonMaster);
             for (var obj = GetFirstObjectInArea(area); GetIsObjectValid(obj); obj = GetNextObjectInArea(area))
             {
-                if (GetObjectType(obj) != ObjectType.Placeable)
+                if (!_supportedObjectTypes.Contains(GetObjectType(obj)))
                     continue;
                 if (!DMActions.IsDMSpawnedObject(obj))
                     continue;
 
                 var key = $"{GetTag(obj)}|{GetResRef(obj)}";
-                if (!groupedPlaceables.ContainsKey(key))
-                    groupedPlaceables[key] = new List<uint>();
+                if (!groupedSpawns.ContainsKey(key))
+                    groupedSpawns[key] = new List<uint>();
 
-                groupedPlaceables[key].Add(obj);
+                groupedSpawns[key].Add(obj);
             }
 
             var movedCount = 0;
@@ -682,18 +705,18 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 }
 
                 var key = $"{entry.Tag}|{entry.Resref}";
-                if (!groupedPlaceables.TryGetValue(key, out var keyedPlaceables))
+                if (!groupedSpawns.TryGetValue(key, out var keyedSpawns))
                 {
-                    keyedPlaceables = new List<uint>();
-                    groupedPlaceables[key] = keyedPlaceables;
+                    keyedSpawns = new List<uint>();
+                    groupedSpawns[key] = keyedSpawns;
                 }
 
-                // If this keyed position doesn't exist yet, spawn a new placeable for it.
+                // If this keyed position doesn't exist yet, spawn a new object for it.
                 var spawnAttempts = 0;
-                while (entry.MatchIndex >= keyedPlaceables.Count && spawnAttempts < MaxSpawnAttemptsPerEntry)
+                while (entry.MatchIndex >= keyedSpawns.Count && spawnAttempts < MaxSpawnAttemptsPerEntry)
                 {
                     var location = Location(area, new Vector3(entry.X, entry.Y, entry.Z), entry.Facing);
-                    var spawn = CreateObject(ObjectType.Placeable, entry.Resref, location);
+                    var spawn = CreateObject(entry.Type, entry.Resref, location);
                     if (!GetIsObjectValid(spawn))
                     {
                         skippedCount++;
@@ -703,28 +726,33 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                     if (!string.IsNullOrWhiteSpace(entry.Tag))
                         SetTag(spawn, entry.Tag);
 
-                    DMActions.MarkDMSpawnedObject(spawn, dungeonMaster);
+                    if (ObjectType.Creature == entry.Type)
+                    {
+                        Spawn.PrepareDMSpawnedCreature(spawn);
+                        DMActions.MakeInventoryUndroppable(spawn);
+                    }
+                    DMActions.MarkDMSpawnedObject(dungeonMaster, spawn);
 
-                    keyedPlaceables.Add(spawn);
+                    keyedSpawns.Add(spawn);
                     spawnedCount++;
                     spawnAttempts++;
                 }
 
-                if (entry.MatchIndex >= keyedPlaceables.Count)
+                if (entry.MatchIndex >= keyedSpawns.Count)
                 {
                     skippedCount++;
                     continue;
                 }
 
-                var placeable = keyedPlaceables[entry.MatchIndex];
-                if (!GetIsObjectValid(placeable))
+                var spawned = keyedSpawns[entry.MatchIndex];
+                if (!GetIsObjectValid(spawned))
                 {
                     skippedCount++;
                     continue;
                 }
 
-                ObjectPlugin.SetPosition(placeable, new Vector3(entry.X, entry.Y, entry.Z));
-                AssignCommand(placeable, () => SetFacing(entry.Facing));
+                ObjectPlugin.SetPosition(spawned, new Vector3(entry.X, entry.Y, entry.Z));
+                AssignCommand(spawned, () => SetFacing(entry.Facing));
                 movedCount++;
             }
 
@@ -921,7 +949,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 return;
 
             var selectedEntryName = _entryDisplayNames[SelectedEntryIndex];
-            ShowModal($"Delete placeable '{selectedEntryName}'?", () =>
+            ShowModal($"Delete spawned '{selectedEntryName}'?", () =>
             {
                 ClearHighlight();
                 DestroyObject(spawned);
@@ -937,7 +965,10 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             ShowModal("Delete all DM-spawned placeables and NPCs in this area?", () =>
             {
                 ClearHighlight();
-                _allEntries.ForEach((entry) => DestroyObject(entry));
+                foreach ((_, var entryList) in _allEntries)
+                {
+                    entryList.ForEach((entry) => DestroyObject(entry));
+                }
                 RebuildEntries();
                 Search();
                 Instructions = "Deleted all DM-spawned placeables and NPCs.";
