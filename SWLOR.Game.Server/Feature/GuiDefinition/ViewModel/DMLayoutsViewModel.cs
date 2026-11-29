@@ -111,6 +111,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             set => Set(value);
         }
 
+        public bool IsEntrySelectedPositionableOnZ
+        {
+            get => Get<bool>();
+            set => Set(value);
+        }
+
         public string LayoutName
         {
             get => Get<string>();
@@ -145,6 +151,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             SelectedEntryIndex = -1;
             SelectedPageIndex = 0;
             IsEntrySelected = false;
+            IsEntrySelectedPositionableOnZ = false;
             SearchText = string.Empty;
             LayoutName = string.Empty;
             IsLayoutSelected = false;
@@ -247,6 +254,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _entryDisplayNames.Clear();
             SelectedEntryIndex = -1;
             IsEntrySelected = false;
+            IsEntrySelectedPositionableOnZ = false;
 
             var allSelectedEntries = _allEntries[SelectedType];
             var allSelectedEntryDisplayNames = _allEntryDisplayNames[SelectedType];
@@ -484,6 +492,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             }
 
             ApplyHighlight(entry);
+            IsEntrySelectedPositionableOnZ = SelectedType == ObjectType.Placeable;
             Instructions = $"Editing: {_entryDisplayNames[SelectedEntryIndex]}";
             InstructionColor = GuiColor.Green;
         };

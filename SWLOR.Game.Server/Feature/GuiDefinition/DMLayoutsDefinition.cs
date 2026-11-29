@@ -165,7 +165,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisUp())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsEntrySelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_zdown")
@@ -173,7 +173,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisDown())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsEntrySelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddButtonImage()
                             .SetImageResref("level")
@@ -181,7 +181,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisReset())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsEntrySelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddSpacer();
                     });
