@@ -38,7 +38,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             {
                                 cell.AddToggleButton()
                                     .BindText(model => model.EntryNames)
-                                    .BindOnClicked(model => model.OnSelectPlaceable())
+                                    .BindOnClicked(model => model.OnSelectEntry())
                                     .BindIsToggled(model => model.PlaceableToggles);
                             });
                         })
@@ -68,7 +68,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
 
                         row.AddButton()
                             .SetText("Delete Placeable")
-                            .BindOnClicked(model => model.OnDeletePlaceable())
+                            .BindOnClicked(model => model.OnDeleteSpawnedObject())
                             .BindIsEnabled(model => model.IsPlaceableSelected)
                             .SetHeight(35f);
                     });

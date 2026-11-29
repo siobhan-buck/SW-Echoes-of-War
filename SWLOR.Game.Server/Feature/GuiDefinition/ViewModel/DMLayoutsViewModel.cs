@@ -431,7 +431,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _skipPaginationSearch = false;
         };
 
-        public Action OnSelectPlaceable() => () =>
+        public Action OnSelectEntry() => () =>
         {
             var previousIndex = SelectedEntryIndex;
             if (previousIndex > -1 && previousIndex < _entries.Count)
@@ -502,16 +502,16 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             var entries = new List<DMAreaPlaceableLayoutEntry>();
             var groupedCounts = new Dictionary<string, int>();
 
-            foreach (var placeable in _allEntries)
+            foreach (var entry in _allEntries)
             {
-                var tag = GetTag(placeable);
-                var resref = GetResRef(placeable);
+                var tag = GetTag(entry);
+                var resref = GetResRef(entry);
                 var key = $"{tag}|{resref}";
                 if (!groupedCounts.ContainsKey(key))
                     groupedCounts[key] = 0;
 
-                var position = GetPosition(placeable);
-                var facing = GetFacing(placeable);
+                var position = GetPosition(entry);
+                var facing = GetFacing(entry);
                 entries.Add(new DMAreaPlaceableLayoutEntry
                 {
                     Tag = tag,
@@ -541,7 +541,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             var entries = BuildCurrentLayoutEntries();
             if (entries.Count <= 0)
             {
-                Instructions = "No DM-spawned placeables available to save.";
+                Instructions = "No DM-spawned objects available to save.";
                 InstructionColor = GuiColor.Red;
                 return;
             }
@@ -598,7 +598,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             }
             catch (Exception ex)
             {
-                Log.Write(LogGroup.Error, $"Failed to save DM placeable layout '{layoutName}' in area '{GetResRef(area)}'. {ex}");
+                Log.Write(LogGroup.Error, $"Failed to save DM-spawned object layout '{layoutName}' in area '{GetResRef(area)}'. {ex}");
                 Instructions = "Unable to save layout right now. Please try again.";
                 InstructionColor = GuiColor.Red;
             }
@@ -779,18 +779,18 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void AdjustPosition(float x, float y, float z)
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
-            if (!EnsureEditingOwnership(placeable))
+            if (!EnsureEditingOwnership(spawned))
                 return;
 
-            var position = GetPosition(placeable);
+            var position = GetPosition(spawned);
             position.X += x;
             position.Y += y;
             position.Z += z;
 
-            ObjectPlugin.SetPosition(placeable, position);
+            ObjectPlugin.SetPosition(spawned, position);
         }
 
         public Action OnYAxisUp() => () =>
@@ -825,21 +825,21 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnZAxisReset() => () =>
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
-            if (!EnsureEditingOwnership(placeable))
+            if (!EnsureEditingOwnership(spawned))
                 return;
 
-            var location = GetLocation(placeable);
-            var position = GetPosition(placeable);
+            var location = GetLocation(spawned);
+            var position = GetPosition(spawned);
             var z = GetGroundHeight(location);
 
             if (z == -6f)
                 return;
 
             position.Z = z;
-            ObjectPlugin.SetPosition(placeable, position);
+            ObjectPlugin.SetPosition(spawned, position);
         };
 
         private static float NormalizeFacing(float facing)
@@ -849,33 +849,33 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void AdjustFacing(float facing)
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
-            if (!EnsureEditingOwnership(placeable))
+            if (!EnsureEditingOwnership(spawned))
                 return;
 
             facing = NormalizeFacing(facing);
-            AssignCommand(placeable, () => SetFacing(facing));
+            AssignCommand(spawned, () => SetFacing(facing));
         }
 
         public Action OnRotateClockwise() => () =>
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
 
-            var facing = GetFacing(placeable) + 20f;
+            var facing = GetFacing(spawned) + 20f;
             AdjustFacing(facing);
         };
 
         public Action OnRotateCounterClockwise() => () =>
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
 
-            var facing = GetFacing(placeable) - 20f;
+            var facing = GetFacing(spawned) - 20f;
             AdjustFacing(facing);
         };
 
@@ -901,46 +901,46 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnSaveChanges() => () =>
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var entry = GetSelectedEntry();
+            if (!GetIsObjectValid(entry))
                 return;
 
-            var position = GetPosition(placeable);
-            var facing = GetFacing(placeable);
+            var position = GetPosition(entry);
+            var facing = GetFacing(entry);
             var targetName = _entryDisplayNames[SelectedEntryIndex];
             Instructions = $"Changes are live for {targetName} ({position.X:0.00}, {position.Y:0.00}, {position.Z:0.00}, {facing:0.0}). Use Save Layout to persist.";
             InstructionColor = GuiColor.Green;
         };
 
-        public Action OnDeletePlaceable() => () =>
+        public Action OnDeleteSpawnedObject() => () =>
         {
-            var placeable = GetSelectedEntry();
-            if (!GetIsObjectValid(placeable))
+            var spawned = GetSelectedEntry();
+            if (!GetIsObjectValid(spawned))
                 return;
-            if (!EnsureEditingOwnership(placeable))
+            if (!EnsureEditingOwnership(spawned))
                 return;
 
-            var selectedPlaceableName = _entryDisplayNames[SelectedEntryIndex];
-            ShowModal($"Delete placeable '{selectedPlaceableName}'?", () =>
+            var selectedEntryName = _entryDisplayNames[SelectedEntryIndex];
+            ShowModal($"Delete placeable '{selectedEntryName}'?", () =>
             {
                 ClearHighlight();
-                DestroyObject(placeable);
+                DestroyObject(spawned);
                 RebuildEntries();
                 Search();
-                Instructions = $"Deleted: {selectedPlaceableName}";
+                Instructions = $"Deleted: {selectedEntryName}";
                 InstructionColor = GuiColor.Green;
             });
         };
 
         public Action OnResetArea() => () =>
         {
-            ShowModal("Delete all DM-spawned placeables in this area?", () =>
+            ShowModal("Delete all DM-spawned placeables and NPCs in this area?", () =>
             {
                 ClearHighlight();
-                _allEntries.ForEach((placeable) => DestroyObject(placeable));
+                _allEntries.ForEach((entry) => DestroyObject(entry));
                 RebuildEntries();
                 Search();
-                Instructions = "Deleted all DM-spawned placeables.";
+                Instructions = "Deleted all DM-spawned placeables and NPCs.";
                 InstructionColor = GuiColor.Green;
             });
         };
