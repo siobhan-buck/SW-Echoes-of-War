@@ -542,6 +542,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
                     var position = GetPosition(entry);
                     var facing = GetFacing(entry);
+                    var scale = GetObjectVisualTransform(entry, ObjectVisualTransform.Scale);
                     entries.Add(new DMAreaPlaceableLayoutEntry
                     {
                         Tag = tag,
@@ -551,7 +552,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                         X = position.X,
                         Y = position.Y,
                         Z = position.Z,
-                        Facing = facing
+                        Facing = facing,
+                        Scale = scale
                     });
                     groupedCounts[key]++;
                 }
@@ -761,6 +763,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 }
 
                 ObjectPlugin.SetPosition(spawned, new Vector3(entry.X, entry.Y, entry.Z));
+                SetObjectVisualTransform(spawned, ObjectVisualTransform.Scale, entry.Scale);
                 AssignCommand(spawned, () => SetFacing(entry.Facing));
                 movedCount++;
             }
