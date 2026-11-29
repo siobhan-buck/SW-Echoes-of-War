@@ -66,7 +66,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             set => Set(value);
         }
 
-        public GuiBindingList<bool> PlaceableToggles
+        public GuiBindingList<bool> EntryToggles
         {
             get => Get<GuiBindingList<bool>>();
             set => Set(value);
@@ -96,7 +96,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             set => Set(value);
         }
 
-        public bool IsPlaceableSelected
+        public bool IsEntrySelected
         {
             get => Get<bool>();
             set => Set(value);
@@ -135,12 +135,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _highlightedEntry = OBJECT_INVALID;
             SelectedEntryIndex = -1;
             SelectedPageIndex = 0;
-            IsPlaceableSelected = false;
+            IsEntrySelected = false;
             SearchText = string.Empty;
             LayoutName = string.Empty;
             IsLayoutSelected = false;
             EntryNames = new GuiBindingList<string>();
-            PlaceableToggles = new GuiBindingList<bool>();
+            EntryToggles = new GuiBindingList<bool>();
             PageNumbers = new GuiBindingList<GuiComboEntry>();
             LayoutNames = new GuiBindingList<string>();
             LayoutToggles = new GuiBindingList<bool>();
@@ -224,14 +224,14 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void Search()
         {
-            var placeableNames = new GuiBindingList<string>();
-            var placeableToggles = new GuiBindingList<bool>();
+            var entryNames = new GuiBindingList<string>();
+            var entryToggles = new GuiBindingList<bool>();
 
             ClearHighlight();
             _entries.Clear();
             _entryDisplayNames.Clear();
             SelectedEntryIndex = -1;
-            IsPlaceableSelected = false;
+            IsEntrySelected = false;
 
             var filteredIndexes = Enumerable.Range(0, _allEntries.Count);
             if (!string.IsNullOrWhiteSpace(SearchText))
@@ -250,26 +250,26 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             {
                 _entries.Add(_allEntries[index]);
                 _entryDisplayNames.Add(_allEntryDisplayNames[index]);
-                placeableNames.Add(_allEntryDisplayNames[index]);
-                placeableToggles.Add(false);
+                entryNames.Add(_allEntryDisplayNames[index]);
+                entryToggles.Add(false);
             }
 
-            EntryNames = placeableNames;
-            PlaceableToggles = placeableToggles;
+            EntryNames = entryNames;
+            EntryToggles = entryToggles;
 
             if (_allEntries.Count <= 0)
             {
-                Instructions = "No DM-spawned placeables found in this area.";
+                Instructions = "No DM-spawned objects found in this area.";
                 InstructionColor = GuiColor.Red;
             }
             else if (_entries.Count <= 0)
             {
-                Instructions = "No placeables match your search.";
+                Instructions = "No objects match your search.";
                 InstructionColor = GuiColor.Red;
             }
             else
             {
-                Instructions = "Select a placeable to begin editing.";
+                Instructions = "Select an entry to begin editing.";
                 InstructionColor = GuiColor.Green;
             }
         }
@@ -302,85 +302,85 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             return (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         }
 
-        private bool IsEditingClaimStale(uint placeable)
+        private bool IsEditingClaimStale(uint obj)
         {
-            var lastTouch = GetLocalInt(placeable, EditingLastTouchTimestampVariable);
+            var lastTouch = GetLocalInt(obj, EditingLastTouchTimestampVariable);
             return lastTouch > 0 && NowUnix() - lastTouch > EditingClaimStaleSeconds;
         }
 
-        private void TouchClaim(uint placeable, string dmId, string dmName)
+        private void TouchClaim(uint obj, string dmId, string dmName)
         {
-            SetLocalString(placeable, EditingDungeonMasterIdVariable, dmId);
-            SetLocalString(placeable, EditingDungeonMasterNameVariable, dmName);
-            SetLocalInt(placeable, EditingLastTouchTimestampVariable, NowUnix());
+            SetLocalString(obj, EditingDungeonMasterIdVariable, dmId);
+            SetLocalString(obj, EditingDungeonMasterNameVariable, dmName);
+            SetLocalInt(obj, EditingLastTouchTimestampVariable, NowUnix());
         }
 
-        private void ReleaseEditingClaimIfOwned(uint placeable)
+        private void ReleaseEditingClaimIfOwned(uint obj)
         {
-            if (!GetIsObjectValid(placeable))
+            if (!GetIsObjectValid(obj))
                 return;
 
             var (_, dmId, _) = GetActiveDungeonMaster();
-            var currentId = GetLocalString(placeable, EditingDungeonMasterIdVariable);
+            var currentId = GetLocalString(obj, EditingDungeonMasterIdVariable);
             if (currentId != dmId)
                 return;
 
-            DeleteLocalString(placeable, EditingDungeonMasterIdVariable);
-            DeleteLocalString(placeable, EditingDungeonMasterNameVariable);
-            DeleteLocalInt(placeable, EditingLastTouchTimestampVariable);
+            DeleteLocalString(obj, EditingDungeonMasterIdVariable);
+            DeleteLocalString(obj, EditingDungeonMasterNameVariable);
+            DeleteLocalInt(obj, EditingLastTouchTimestampVariable);
         }
 
-        private bool TryClaimPlaceable(uint placeable, out string ownerName)
+        private bool TryClaimSpawn(uint obj, out string ownerName)
         {
             ownerName = string.Empty;
 
             var (_, dmId, dmName) = GetActiveDungeonMaster();
-            var currentId = GetLocalString(placeable, EditingDungeonMasterIdVariable);
-            if (string.IsNullOrWhiteSpace(currentId) || currentId == dmId || IsEditingClaimStale(placeable))
+            var currentId = GetLocalString(obj, EditingDungeonMasterIdVariable);
+            if (string.IsNullOrWhiteSpace(currentId) || currentId == dmId || IsEditingClaimStale(obj))
             {
-                TouchClaim(placeable, dmId, dmName);
+                TouchClaim(obj, dmId, dmName);
                 return true;
             }
 
-            ownerName = GetLocalString(placeable, EditingDungeonMasterNameVariable);
+            ownerName = GetLocalString(obj, EditingDungeonMasterNameVariable);
             return false;
         }
 
-        private bool EnsureEditingOwnership(uint placeable)
+        private bool EnsureEditingOwnership(uint obj)
         {
             var (_, dmId, dmName) = GetActiveDungeonMaster();
-            var currentId = GetLocalString(placeable, EditingDungeonMasterIdVariable);
-            if (currentId == dmId || IsEditingClaimStale(placeable))
+            var currentId = GetLocalString(obj, EditingDungeonMasterIdVariable);
+            if (currentId == dmId || IsEditingClaimStale(obj))
             {
-                TouchClaim(placeable, dmId, dmName);
+                TouchClaim(obj, dmId, dmName);
                 return true;
             }
 
-            var ownerName = GetLocalString(placeable, EditingDungeonMasterNameVariable);
+            var ownerName = GetLocalString(obj, EditingDungeonMasterNameVariable);
             if (string.IsNullOrWhiteSpace(ownerName))
                 ownerName = "another DM";
 
-            Instructions = $"That placeable is currently being edited by {ownerName}.";
+            Instructions = $"That spawned object is currently being edited by {ownerName}.";
             InstructionColor = GuiColor.Red;
             return false;
         }
 
-        private void ApplyHighlight(uint placeable)
+        private void ApplyHighlight(uint obj)
         {
             ClearHighlight();
-            PlayerPlugin.ApplyLoopingVisualEffectToObject(Player, placeable, VisualEffect.Vfx_Dur_Aura_Green);
-            _highlightedEntry = placeable;
+            PlayerPlugin.ApplyLoopingVisualEffectToObject(Player, obj, VisualEffect.Vfx_Dur_Aura_Green);
+            _highlightedEntry = obj;
         }
 
-        private uint GetSelectedPlaceable()
+        private uint GetSelectedEntry()
         {
             if (SelectedEntryIndex < 0 || SelectedEntryIndex >= _entries.Count)
                 return OBJECT_INVALID;
 
-            var placeable = _entries[SelectedEntryIndex];
-            if (!GetIsObjectValid(placeable))
+            var entry = _entries[SelectedEntryIndex];
+            if (!GetIsObjectValid(entry))
             {
-                Instructions = "Selected placeable no longer exists (possibly removed by another DM). List refreshed.";
+                Instructions = "Selected spawned object no longer exists (possibly removed by another DM). List refreshed.";
                 InstructionColor = GuiColor.Red;
                 ClearHighlight();
                 RebuildEntries();
@@ -388,7 +388,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 return OBJECT_INVALID;
             }
 
-            return placeable;
+            return entry;
         }
 
         public Action OnCloseWindow() => () =>
@@ -437,34 +437,34 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             if (previousIndex > -1 && previousIndex < _entries.Count)
                 ReleaseEditingClaimIfOwned(_entries[previousIndex]);
 
-            if (SelectedEntryIndex > -1 && SelectedEntryIndex < PlaceableToggles.Count)
-                PlaceableToggles[SelectedEntryIndex] = false;
+            if (SelectedEntryIndex > -1 && SelectedEntryIndex < EntryToggles.Count)
+                EntryToggles[SelectedEntryIndex] = false;
 
             SelectedEntryIndex = NuiGetEventArrayIndex();
-            if (SelectedEntryIndex < 0 || SelectedEntryIndex >= PlaceableToggles.Count)
+            if (SelectedEntryIndex < 0 || SelectedEntryIndex >= EntryToggles.Count)
                 return;
 
-            PlaceableToggles[SelectedEntryIndex] = true;
-            IsPlaceableSelected = true;
-            var placeable = GetSelectedPlaceable();
-            if (!GetIsObjectValid(placeable))
+            EntryToggles[SelectedEntryIndex] = true;
+            IsEntrySelected = true;
+            var entry = GetSelectedEntry();
+            if (!GetIsObjectValid(entry))
             {
-                IsPlaceableSelected = false;
+                IsEntrySelected = false;
                 return;
             }
 
-            if (!TryClaimPlaceable(placeable, out var ownerName))
+            if (!TryClaimSpawn(entry, out var ownerName))
             {
-                PlaceableToggles[SelectedEntryIndex] = false;
+                EntryToggles[SelectedEntryIndex] = false;
                 SelectedEntryIndex = -1;
-                IsPlaceableSelected = false;
-                Instructions = $"That placeable is currently being edited by {ownerName}.";
+                IsEntrySelected = false;
+                Instructions = $"That spawned object is currently being edited by {ownerName}.";
                 InstructionColor = GuiColor.Red;
                 ClearHighlight();
                 return;
             }
 
-            ApplyHighlight(placeable);
+            ApplyHighlight(entry);
             Instructions = $"Editing: {_entryDisplayNames[SelectedEntryIndex]}";
             InstructionColor = GuiColor.Green;
         };
@@ -779,7 +779,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void AdjustPosition(float x, float y, float z)
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
             if (!EnsureEditingOwnership(placeable))
@@ -825,7 +825,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnZAxisReset() => () =>
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
             if (!EnsureEditingOwnership(placeable))
@@ -849,7 +849,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void AdjustFacing(float facing)
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
             if (!EnsureEditingOwnership(placeable))
@@ -861,7 +861,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnRotateClockwise() => () =>
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
 
@@ -871,7 +871,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnRotateCounterClockwise() => () =>
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
 
@@ -901,7 +901,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnSaveChanges() => () =>
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
 
@@ -914,7 +914,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnDeletePlaceable() => () =>
         {
-            var placeable = GetSelectedPlaceable();
+            var placeable = GetSelectedEntry();
             if (!GetIsObjectValid(placeable))
                 return;
             if (!EnsureEditingOwnership(placeable))
