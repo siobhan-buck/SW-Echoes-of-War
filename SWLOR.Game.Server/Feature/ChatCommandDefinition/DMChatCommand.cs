@@ -73,6 +73,7 @@ namespace SWLOR.Game.Server.Feature.ChatCommandDefinition
             DMSettings();
             SetScale();
             GetScale();
+            ToggleUseable();
             ShipStats();
             RepairShip();
             LearnAllTechniques();
@@ -1352,6 +1353,42 @@ namespace SWLOR.Game.Server.Feature.ChatCommandDefinition
                     var shownScale = targetScale.ToString("0.###");
 
                     SendMessageToPC(user, $"{targetName} has a scale of {shownScale}.");
+                });
+        }
+
+        private void ToggleUseable()
+        {
+            _builder.Create("useable")
+                .Description("Toggles whether a placeable is useable or not.")
+                .Permissions(AuthorizationLevel.DM, AuthorizationLevel.Admin)
+                .AvailableToAllOnTestEnvironment()
+                .RequiresTarget(ObjectType.Placeable | ObjectType.Tile)
+                .AllowsLocationTarget()
+                .Action((user, target, location, args) =>
+                {
+                    // if a target has been selected, then it was useable
+                    if (target != OBJECT_INVALID && GetObjectType(target) == ObjectType.Placeable)
+                    {
+                        SetUseableFlag(target, false);
+                        SendMessageToPC(user, $"{GetName(target)} is no longer useable.");
+                        return;
+                    }
+                    // if a target has not been selected, then find the nearest unuseable placeable
+                    else if (GetAreaFromLocation(location) != OBJECT_INVALID)
+                    {
+                        for (var attempt = 1; attempt <= 10; attempt++)
+                        {
+                            var placeable = GetNearestObjectToLocation(location, ObjectType.Placeable, attempt);
+                            if (placeable == OBJECT_INVALID)
+                                break;
+                            if (ObjectPlugin.GetPlaceableIsStatic(placeable) || GetUseableFlag(placeable))
+                                continue;
+                            SetUseableFlag(placeable, true);
+                            SendMessageToPC(user, $"{GetName(placeable)} is now useable.");
+                            return;
+                        }
+                    }
+                    SendMessageToPC(user, $"No eligible placeable found. Try clicking closer.");
                 });
         }
 
