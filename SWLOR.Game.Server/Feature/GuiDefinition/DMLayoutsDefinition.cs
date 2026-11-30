@@ -1,32 +1,39 @@
-using SWLOR.Game.Server.Core.Beamdog;
 using SWLOR.Game.Server.Feature.GuiDefinition.ViewModel;
+using SWLOR.Game.Server.Service.DMToolService;
 using SWLOR.Game.Server.Service.GuiService;
+using SWLOR.NWN.API.NWScript.Enum;
 
 namespace SWLOR.Game.Server.Feature.GuiDefinition
 {
-    public class DMToolsDefinition: IGuiWindowDefinition
+    public class DMLayoutsDefinition: IGuiWindowDefinition
     {
-        private readonly GuiWindowBuilder<DMToolsViewModel> _builder = new();
+        private readonly GuiWindowBuilder<DMLayoutsViewModel> _builder = new();
 
         public GuiConstructedWindow BuildWindow()
         {
-            _builder.CreateWindow(GuiWindowType.DMTools)
+            _builder.CreateWindow(GuiWindowType.DMLayouts)
                 .SetIsResizable(true)
                 .SetIsCollapsible(true)
-                .SetInitialGeometry(0, 0, 845f, 520f)
-                .SetTitle("DM Placeable Tools")
+                .SetInitialGeometry(0, 0, 955f, 525f)
+                .SetTitle("DM Layouts")
                 .BindOnClosed(model => model.OnCloseWindow())
 
                 .AddColumn(col =>
                 {
                     col.AddRow(row =>
                     {
+                        row.AddComboBox()
+                            .AddOption("Creatures", (int)DMBlueprintCategory.Creatures)
+                            .AddOption("Placeables", (int)DMBlueprintCategory.Placeables)
+                            .BindSelectedIndex(model => model.SelectedTypeIndex)
+                            .SetWidth(140f)
+                            .SetHeight(35f);
+
                         row.AddLabel()
-                            .BindText(model => model.Instructions)
                             .BindColor(model => model.InstructionColor)
-                            .SetHorizontalAlign(NuiHorizontalAlign.Left)
-                            .SetVerticalAlign(NuiVerticalAlign.Middle)
-                            .SetHeight(20f);
+                            .BindText(model => model.Instructions)
+                            .BindTooltip(model => model.Instructions)
+                            .SetHeight(35f);
                     });
 
                     col.AddRow(row =>
@@ -36,12 +43,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             template.AddCell(cell =>
                             {
                                 cell.AddToggleButton()
-                                    .BindText(model => model.PlaceableNames)
-                                    .BindOnClicked(model => model.OnSelectPlaceable())
-                                    .BindIsToggled(model => model.PlaceableToggles);
+                                    .BindText(model => model.EntryNames)
+                                    .BindOnClicked(model => model.OnSelectEntry())
+                                    .BindIsToggled(model => model.EntryToggles);
                             });
                         })
-                        .BindRowCount(model => model.PlaceableNames);
+                        .BindRowCount(model => model.EntryNames);
 
                         row.SetHeight(300f);
                     });
@@ -56,19 +63,19 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                     {
                         row.AddButton()
                             .SetText("Refresh")
-                            .BindOnClicked(model => model.OnRefreshPlaceables())
+                            .BindOnClicked(model => model.OnRefreshEntries())
                             .SetHeight(35f);
 
                         row.AddButton()
                             .SetText("Save Changes")
                             .BindOnClicked(model => model.OnSaveChanges())
-                            .BindIsEnabled(model => model.IsPlaceableSelected)
+                            .BindIsEnabled(model => model.IsEntrySelected)
                             .SetHeight(35f);
 
                         row.AddButton()
-                            .SetText("Delete Placeable")
-                            .BindOnClicked(model => model.OnDeletePlaceable())
-                            .BindIsEnabled(model => model.IsPlaceableSelected)
+                            .SetText("Delete Spawned")
+                            .BindOnClicked(model => model.OnDeleteSpawnedObject())
+                            .BindIsEnabled(model => model.IsEntrySelected)
                             .SetHeight(35f);
                     });
 
@@ -82,7 +89,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                         
                         row.AddButton()
                             .SetText("Reset Area")
-                            .SetTooltip("Delete all DM-spawned placeables in this area")
+                            .SetTooltip("Delete all DM-spawned objects in this area")
                             .BindOnClicked(model => model.OnResetArea())
                             .SetHeight(35f);
                     });
@@ -94,7 +101,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                     {
                         row.AddTextEdit()
                             .BindValue(model => model.SearchText)
-                            .SetPlaceholder("Search placeables...");
+                            .SetPlaceholder("Search entries...");
                     });
 
                     col.AddRow(row =>
@@ -126,7 +133,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnYAxisUp())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_down")
@@ -134,7 +141,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnYAxisDown())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_right")
@@ -142,7 +149,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnXAxisUp())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_left")
@@ -150,7 +157,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnXAxisDown())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_zup")
@@ -158,7 +165,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisUp())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddButtonImage()
                             .SetImageResref("arrow_zdown")
@@ -166,7 +173,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisDown())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddButtonImage()
                             .SetImageResref("level")
@@ -174,7 +181,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnZAxisReset())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelectedPositionableOnZ);
 
                         row.AddSpacer();
                     });
@@ -196,7 +203,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnRotateClockwise())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("counterclockwise")
@@ -204,7 +211,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnRotateCounterClockwise())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("north")
@@ -212,7 +219,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnSetFacingNorth())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("south")
@@ -220,7 +227,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnSetFacingSouth())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("east")
@@ -228,7 +235,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnSetFacingEast())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddButtonImage()
                             .SetImageResref("west")
@@ -236,7 +243,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                             .BindOnClicked(model => model.OnSetFacingWest())
                             .SetWidth(32f)
                             .SetHeight(32f)
-                            .BindIsEnabled(model => model.IsPlaceableSelected);
+                            .BindIsEnabled(model => model.IsEntrySelected);
 
                         row.AddSpacer();
                     });
@@ -244,7 +251,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                     col.AddRow(row =>
                     {
                         row.AddLabel()
-                            .SetText("Layout Presets (This Map)")
+                            .SetText("Layout Presets (This Area)")
                             .SetHeight(20f);
                     });
 
