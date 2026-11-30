@@ -3,8 +3,7 @@
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'SWLOR.Admin' and
                         '$(MSBuildProjectName)' != 'SWLOR.CLI' and
                         '$(MSBuildProjectName)' != 'SWLOR.Runner' and
-                        '$(MSBuildProjectName)' != 'SWLOR.Toolset' and
-                        '$(MSBuildProjectName)' != 'SWLOR.Web'">
+                        '$(MSBuildProjectName)' != 'SWLOR.Toolset'">
     <ProjectCapability Remove="LaunchProfiles" />
   </ItemGroup>
 </Project>
