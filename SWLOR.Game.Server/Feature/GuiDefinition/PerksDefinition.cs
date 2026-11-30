@@ -13,7 +13,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
             _builder.CreateWindow(GuiWindowType.Perks)
                 .SetIsResizable(true)
                 .SetIsCollapsible(true)
-                .SetInitialGeometry(0, 0, 760f, 620f)
+                .SetInitialGeometry(0, 0, 760f, 820f)
                 .BindTitle(model => model.WindowTitle)
                 .AddColumn(col =>
                 {

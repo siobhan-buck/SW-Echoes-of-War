@@ -245,10 +245,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                     !contract.Title.ToLower().Contains(SearchText.ToLower()))
                     continue;
 
-                var authorName = PlayerName.GetPlainDisplayNameByPlayerId(Player, contract.AuthorPlayerId, contract.AuthorName);
-
                 _rows.Add(contract);
-                labels.Add($"{contract.Title} - {authorName} - {contract.RewardCredits} cr");
+                labels.Add($"{contract.Title} - {contract.RewardCredits} cr");
                 toggles.Add(false);
                 colors.Add(GuiColor.White);
             }

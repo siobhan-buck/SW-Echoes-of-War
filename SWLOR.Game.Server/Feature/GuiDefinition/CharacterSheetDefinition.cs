@@ -27,7 +27,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
         public GuiConstructedWindow BuildWindow()
         {
             var window = _builder.CreateWindow(GuiWindowType.CharacterSheet)
-                .SetInitialGeometry(0, 0, 800f, 460f)
+                .SetInitialGeometry(0, 0, 800f, 660f)
                 .SetTitle("Character Sheet")
                 .SetIsResizable(true)
                 .SetIsCollapsible(true)
