@@ -155,7 +155,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
             Targeting.EnterTargetingMode(player, objectType,
                 "Please click on a location to spawn " + _rowNames[SelectedCreatureIndex],
-                _ => CopyObject(deserialized, Location(GetArea(player), GetTargetingModeSelectedPosition(), 0.0f)),
+                _ => ObjectPlugin.AddToArea(deserialized, GetArea(player), GetTargetingModeSelectedPosition()),
                 allowsLocationTarget: true);
         }
 
