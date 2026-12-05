@@ -33,10 +33,10 @@ public sealed class _31_MigrateLayoutEntriesToFullData : IServerMigration
                 JToken raw = JObject.Parse(json);
                 JArray entriesToken = raw[nameof(DMAreaPlaceableLayout.Entries)]?.Value<JArray>();
                 // var migratedEntries = new JArray();
-                foreach(JToken entryToken in entriesToken)
+                foreach(JObject entryToken in entriesToken)
                 {
                     // remove scale as it is now handled in serialization data
-                    entryToken["Scale"]?.Remove();
+                    entryToken.Remove("Scale");
                 }
                 // now, can deserialize into object
                 var layout = raw.ToObject<DMAreaPlaceableLayout>();
@@ -68,18 +68,9 @@ public sealed class _31_MigrateLayoutEntriesToFullData : IServerMigration
 
                     var data = ObjectPlugin.Serialize(spawn);
                     entry.Data = data;
+
+                    DestroyObject(spawn);
                 }
-
-                // var deserialized = ObjectPlugin.Deserialize(dbCreature.Data);
-                // SetLocalInt(deserialized, "DM_SPAWNED_OBJECT", 1);
-
-                // var serialized = ObjectPlugin.Serialize(deserialized);
-                // dbCreature.Data = serialized;
-                // // var updated = new DMCreature(dbCreature.Name, dbCreature.Tag, serialized);
-                // DB.Set(dbCreature);
-
-                // DestroyObject(deserialized);
-
                 DB.Set(layout);
                 progress.RecordProcessed(true);
             }
