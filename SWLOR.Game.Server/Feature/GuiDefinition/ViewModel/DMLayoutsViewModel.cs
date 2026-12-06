@@ -542,7 +542,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
                     var position = GetPosition(entry);
                     var facing = GetFacing(entry);
-                    var scale = GetObjectVisualTransform(entry, ObjectVisualTransform.Scale);
+                    var data = ObjectPlugin.Serialize(entry);
                     entries.Add(new DMAreaPlaceableLayoutEntry
                     {
                         Tag = tag,
@@ -553,7 +553,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                         Y = position.Y,
                         Z = position.Z,
                         Facing = facing,
-                        Scale = scale
+                        Data = data
                     });
                     groupedCounts[key]++;
                 }
@@ -704,7 +704,6 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 groupedSpawns[key].Add(obj);
             }
 
-            var movedCount = 0;
             var spawnedCount = 0;
             var skippedCount = 0;
             foreach (var entry in layout.Entries)
@@ -727,21 +726,15 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 while (entry.MatchIndex >= keyedSpawns.Count && spawnAttempts < MaxSpawnAttemptsPerEntry)
                 {
                     var location = Location(area, new Vector3(entry.X, entry.Y, entry.Z), entry.Facing);
-                    var spawn = CreateObject(entry.Type, entry.Resref, location);
-                    if (!GetIsObjectValid(spawn))
+
+                    var deserialized = ObjectPlugin.Deserialize(entry.Data);
+                    if (!GetIsObjectValid(deserialized))
                     {
                         skippedCount++;
                         break;
                     }
-
-                    if (!string.IsNullOrWhiteSpace(entry.Tag))
-                        SetTag(spawn, entry.Tag);
-
-                    if (ObjectType.Creature == entry.Type)
-                    {
-                        Spawn.PrepareDMSpawnedCreature(spawn);
-                        DMActions.MakeInventoryUndroppable(spawn);
-                    }
+                    var spawn = CopyObject(deserialized, location);
+                    DestroyObject(deserialized);
                     DMActions.MarkDMSpawnedObject(dungeonMaster, spawn);
 
                     keyedSpawns.Add(spawn);
@@ -754,24 +747,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                     skippedCount++;
                     continue;
                 }
-
-                var spawned = keyedSpawns[entry.MatchIndex];
-                if (!GetIsObjectValid(spawned))
-                {
-                    skippedCount++;
-                    continue;
-                }
-
-                ObjectPlugin.SetPosition(spawned, new Vector3(entry.X, entry.Y, entry.Z));
-                SetObjectVisualTransform(spawned, ObjectVisualTransform.Scale, entry.Scale);
-                AssignCommand(spawned, () => SetFacing(entry.Facing));
-                movedCount++;
             }
 
             RebuildEntries();
             Search();
-            Instructions = $"Loaded '{layout.Name}': moved {movedCount}, spawned {spawnedCount}, skipped {skippedCount}.";
-            InstructionColor = movedCount + spawnedCount > 0 ? GuiColor.Green : GuiColor.Red;
+            Instructions = $"Loaded '{layout.Name}': spawned {spawnedCount}, skipped {skippedCount}.";
+            InstructionColor = spawnedCount > 0 ? GuiColor.Green : GuiColor.Red;
         };
 
         public Action OnDeleteLayout() => () =>

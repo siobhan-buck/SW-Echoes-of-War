@@ -31,16 +31,13 @@ namespace SWLOR.Game.Server.Entity
         public float Y { get; set; }
         public float Z { get; set; }
         public float Facing { get; set; }
-        public float Scale { get; set; }
+        public string Data { get; set; }
 
         public DMAreaPlaceableLayoutEntry()
         {
             Tag = string.Empty;
             Resref = string.Empty;
-            // default to placeable for backwards compatibility
             Type = ObjectType.Placeable;
-            // default to no scaling
-            Scale = 1.0f;
         }
     }
 }
