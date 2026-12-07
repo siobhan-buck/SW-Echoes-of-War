@@ -9,6 +9,10 @@ ExecStart=/usr/bin/docker compose up
 ExecStop=/usr/bin/docker compose down
 User=something
 Group=something
+Restart=on-failure
+RestartSec=5s
+StartLimitIntervalSec=5s
+StartLimitBurst=3
 
 [Install]
 WantedBy=multi-user.target
