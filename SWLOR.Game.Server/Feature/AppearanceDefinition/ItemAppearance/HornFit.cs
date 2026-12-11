@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using SWLOR.Game.Server.Core;
 using SWLOR.Game.Server.Feature.AppearanceDefinition.TintMap;
 using SWLOR.Game.Server.Service;
-using SWLOR.Game.Server.Service.PerformanceService;
 using SWLOR.NWN.API.NWNX;
 using SWLOR.NWN.API.NWScript.Enum;
 
@@ -142,9 +141,8 @@ public static class HornFit
         var item = GetItemInSlot(InventorySlot.RightHand, creature);
         if (!GetIsObjectValid(item))
             return;
-        var performing = Performance.TryGetSession(creature, out var session) && session.Kind == PerformanceKind.Music;
         ApplyFit(item, ResolveFit(GetResRef(item), GetAppearanceType(creature),
-            RobeModelRenderer.GetBasePhenotype(creature), GetGender(creature), performing));
+            RobeModelRenderer.GetBasePhenotype(creature), GetGender(creature)));
     }
 
     /// <summary>
@@ -152,7 +150,7 @@ public static class HornFit
     /// Human slitherhorn offsets are small enough to stay on whenever the horn is held.
     /// </summary>
     private static HornFitOffset ResolveFit(
-        string resref, AppearanceType appearance, int phenotype, Gender gender, bool performing)
+        string resref, AppearanceType appearance, int phenotype, Gender gender)
     {
         if (string.IsNullOrEmpty(resref) || phenotype != 0)
             return default;
@@ -168,7 +166,7 @@ public static class HornFit
             };
         }
 
-        return performing ? _playingFits.GetValueOrDefault((key, appearance, gender)) : default;
+        return _playingFits.GetValueOrDefault((key, appearance, gender));
     }
 
     private static void Release(uint item)
