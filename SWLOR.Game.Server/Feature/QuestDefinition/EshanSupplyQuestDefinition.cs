@@ -17,12 +17,6 @@ namespace SWLOR.Game.Server.Feature.QuestDefinition
             TomorrowsSilverwood();
 
             var quests = _builder.Build();
-            foreach (var quest in quests.Values)
-            {
-                if (quest.IsRepeatable)
-                    quest.Prerequisites.Add(new EshanDailySupplyPrerequisite(quest.QuestId));
-            }
-
             return quests;
         }
 
@@ -67,12 +61,11 @@ namespace SWLOR.Game.Server.Feature.QuestDefinition
         private void PracticeSleeves()
         {
             _builder.Create("eshan_practice_sleeves", "Practice Sleeves")
-                .IsRepeatable()
                 .AddState()
-                .SetStateJournalText("Vesa Neral, the clothier in Eshan City's Highcrest Quarter, needs eight Good Quality Fiberplast for replacement practice sleeves. Scavenge fiberplast bushes in Eshan's Veylan Groves (Scavenging rank 3), or obtain the material through trade, then deliver it to Vesa. This supply order becomes available again 24 real-world hours after completion; abandoning a later order starts that wait again.")
+                .SetStateJournalText("Vesa Neral, the clothier in Eshan City's Highcrest Quarter, needs eight Good Quality Fiberplast for replacement practice sleeves. Scavenge fiberplast bushes in Eshan's Veylan Groves (Scavenging rank 3), or obtain the material through trade, then deliver it to Vesa.")
                 .AddCollectItemObjective("fiberp_good", 8)
                 .AddState()
-                .SetStateJournalText("The eight Good Quality Fiberplast are delivered. Speak to Vesa Neral in Eshan City's Highcrest Quarter for your payment. Another practice-sleeve order is available 24 real-world hours after completion.")
+                .SetStateJournalText("The eight Good Quality Fiberplast are delivered. Speak to Vesa Neral in Eshan City's Highcrest Quarter for your payment.")
                 .AddXPReward(650)
                 .AddGoldReward(400);
         }
@@ -80,13 +73,12 @@ namespace SWLOR.Game.Server.Feature.QuestDefinition
         private void GreensForTheLateShift()
         {
             _builder.Create("eshan_shift_greens", "Greens for the Late Shift")
-                .IsRepeatable()
                 .AddState()
-                .SetStateJournalText("Nema Tal, the provisioner in Eshan City's Highcrest Quarter, needs six Eshan Silverwood Greens and four Eshan Scallions for the workers' evening meal. Scavenge Veylan Greens Patches in Eshan's Veylan Groves (Scavenging rank 1), or obtain these ingredients through trade. Deliver them to Nema; no hunting is required. This supply order becomes available again 24 real-world hours after completion; abandoning a later order starts that wait again.")
+                .SetStateJournalText("Nema Tal, the provisioner in Eshan City's Highcrest Quarter, needs six Eshan Silverwood Greens and four Eshan Scallions for the workers' evening meal. Scavenge Veylan Greens Patches in Eshan's Veylan Groves (Scavenging rank 1), or obtain these ingredients through trade. Deliver them to Nema; no hunting is required.")
                 .AddCollectItemObjective("esh_greens", 6)
                 .AddCollectItemObjective("esh_scallion", 4)
                 .AddState()
-                .SetStateJournalText("The greens and scallions are delivered. Speak to Nema Tal in Eshan City's Highcrest Quarter for your payment. Another late-shift meal order is available 24 real-world hours after completion.")
+                .SetStateJournalText("The greens and scallions are delivered. Speak to Nema Tal in Eshan City's Highcrest Quarter for your payment.")
                 .AddXPReward(600)
                 .AddGoldReward(400);
         }
@@ -94,13 +86,12 @@ namespace SWLOR.Game.Server.Feature.QuestDefinition
         private void TomorrowsSilverwood()
         {
             _builder.Create("eshan_grove_seedlings", "Tomorrow's Silverwood")
-                .IsRepeatable()
                 .AddState()
-                .SetStateJournalText("Sivra Varo in Eshan City's Highcrest Quarter needs six Eshan Silverwood Seeds and four Good Quality Fiberplast for seedling wraps. Scavenge Silverwood Seed Bushes (Scavenging rank 1) and fiberplast bushes (Scavenging rank 3) in Eshan's Veylan Groves, or obtain the supplies through trade, then deliver them to Sivra. Leave the standing trees alone. This order becomes available again 24 real-world hours after completion; abandoning a later order starts that wait again.")
+                .SetStateJournalText("Sivra Varo in Eshan City's Highcrest Quarter needs six Eshan Silverwood Seeds and four Good Quality Fiberplast for seedling wraps. Scavenge Silverwood Seed Bushes (Scavenging rank 1) and fiberplast bushes (Scavenging rank 3) in Eshan's Veylan Groves, or obtain the supplies through trade, then deliver them to Sivra. Leave the standing trees alone.")
                 .AddCollectItemObjective("esh_seeds", 6)
                 .AddCollectItemObjective("fiberp_good", 4)
                 .AddState()
-                .SetStateJournalText("The seeds and seedling-wrap material are delivered. Speak to Sivra Varo in Eshan City's Highcrest Quarter for your payment. Another seedling order is available 24 real-world hours after completion.")
+                .SetStateJournalText("The seeds and seedling-wrap material are delivered. Speak to Sivra Varo in Eshan City's Highcrest Quarter for your payment.")
                 .AddXPReward(700)
                 .AddGoldReward(350);
         }
