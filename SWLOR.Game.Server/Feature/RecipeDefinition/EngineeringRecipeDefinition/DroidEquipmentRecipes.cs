@@ -2617,8 +2617,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 49);
+                .Component("ref_keromber", 5);
 
             // DHBE-005 C
             _builder.Create(RecipeType.DHBE005C, SkillType.Engineering)
@@ -2636,8 +2635,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 8, loadBoostPercent: 11, assemblySharePercent: 53);
+                .Component("ref_keromber", 5);
 
             // DHRG-005 C
             _builder.Create(RecipeType.DHRG005C, SkillType.Engineering)
@@ -2655,8 +2653,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 50);
+                .Component("ref_keromber", 5);
 
             // DHNK-005 C
             _builder.Create(RecipeType.DHNK005C, SkillType.Engineering)
@@ -2674,8 +2671,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 52);
+                .Component("ref_keromber", 5);
 
             // DHAR-005 C
             _builder.Create(RecipeType.DHAR005C, SkillType.Engineering)
@@ -2693,8 +2689,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 8, loadBoostPercent: 11, assemblySharePercent: 58);
+                .Component("ref_keromber", 5);
 
             // DHHL-005 C
             _builder.Create(RecipeType.DHHL005C, SkillType.Engineering)
@@ -2712,9 +2707,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 46);
-
+                .Component("ref_keromber", 5);
             // DHBR-005 C
             _builder.Create(RecipeType.DHBR005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Bracer)
@@ -2731,9 +2724,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 13, assemblySharePercent: 52);
-
+                .Component("ref_keromber", 5);
             // DHLG-005 C
             _builder.Create(RecipeType.DHLG005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Legging)
@@ -2750,9 +2741,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 47);
-
+                .Component("ref_keromber", 5);
             // DLCL-005 C
             _builder.Create(RecipeType.DLCL005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Cloak)
@@ -2769,9 +2758,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 8, loadBoostPercent: 11, assemblySharePercent: 50);
-
+                .Component("ref_keromber", 5);
             // DLBE-005 C
             _builder.Create(RecipeType.DLBE005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Belt)
@@ -2788,9 +2775,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 8, loadBoostPercent: 13, assemblySharePercent: 51);
-
+                .Component("ref_keromber", 5);
             // DLRG-005 C
             _builder.Create(RecipeType.DLRG005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Ring)
@@ -2807,9 +2792,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 11, assemblySharePercent: 54);
-
+                .Component("ref_keromber", 5);
             // DLNK-005 C
             _builder.Create(RecipeType.DLNK005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Necklace)
@@ -2826,9 +2809,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 8, loadBoostPercent: 11, assemblySharePercent: 45);
-
+                .Component("ref_keromber", 5);
             // DLAR-005 C
             _builder.Create(RecipeType.DLAR005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Breastplate)
@@ -2845,9 +2826,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 12, assemblySharePercent: 60);
-
+                .Component("ref_keromber", 5);
             // DLHL-005 C
             _builder.Create(RecipeType.DLHL005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Helmet)
@@ -2864,9 +2843,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 13, assemblySharePercent: 46);
-
+                .Component("ref_keromber", 5);
             // DLBR-005 C
             _builder.Create(RecipeType.DLBR005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Glove)
@@ -2883,9 +2860,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 11, assemblySharePercent: 45);
-
+                .Component("ref_keromber", 5);
             // DLLG-005 C
             _builder.Create(RecipeType.DLLG005C, SkillType.Engineering)
                 .Category(RecipeCategoryType.Legging)
@@ -2902,8 +2877,7 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.EngineeringRecipeDefinition
                 .Component("ref_veldite", 5)
                 .Component("ref_scordspar", 5)
                 .Component("ref_plagionite", 5)
-                .Component("ref_keromber", 5)
-                .CircuitParameters(overloadLine: 9, loadBoostPercent: 13, assemblySharePercent: 45);
+                .Component("ref_keromber", 5);
         }
 
         private void Tier1A()

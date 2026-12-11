@@ -88,7 +88,6 @@ public class ChiroDroidEquipmentTests
         recipe.EnhancementSlots.Should().Be(2);
         recipe.Components.Should().BeEquivalentTo(ChiroEngineeringComponents,
             "Chiro Engineering recipes share one material bill");
-        recipe.MinigameParameters.Should().BeOfType<CircuitParameters>();
     }
 
     [TestCaseSource(nameof(Pieces))]
