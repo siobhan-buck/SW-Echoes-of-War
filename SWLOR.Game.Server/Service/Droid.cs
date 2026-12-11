@@ -152,7 +152,7 @@ namespace SWLOR.Game.Server.Service
         public static void OnPlayerExit()
         {
             var player = GetExitingObject();
-            DespawnDroid(player);
+            DespawnDroid(player, applyRecastDelay: !ServerRestart.IsRestarting);
         }
 
         private static string CanGiveItemToDroid(uint item)
@@ -388,8 +388,9 @@ namespace SWLOR.Game.Server.Service
                         case DroidStatSubType.Vibroknife:
                             AddSkillBonus(details.Skills, SkillType.Vibroknife, value);
                             break;
+                        // Droids cannot use saber weapons. Items built before the skills were removed may still carry them.
                         case DroidStatSubType.Lightsaber:
-                            AddSkillBonus(details.Skills, SkillType.Lightsaber, value);
+                        case DroidStatSubType.Saberstaff:
                             break;
                         case DroidStatSubType.HeavyVibroblade:
                             AddSkillBonus(details.Skills, SkillType.HeavyVibroblade, value);
@@ -399,9 +400,6 @@ namespace SWLOR.Game.Server.Service
                             break;
                         case DroidStatSubType.TwinBlade:
                             AddSkillBonus(details.Skills, SkillType.TwinBlade, value);
-                            break;
-                        case DroidStatSubType.Saberstaff:
-                            AddSkillBonus(details.Skills, SkillType.Saberstaff, value);
                             break;
                         case DroidStatSubType.Katar:
                             AddSkillBonus(details.Skills, SkillType.Katar, value);
@@ -545,8 +543,9 @@ namespace SWLOR.Game.Server.Service
                         case DroidStatSubType.Vibroknife:
                             details.Vibroknife += value;
                             break;
+                        // Droids cannot use saber weapons. Parts built before the skills were removed may still carry them.
                         case DroidStatSubType.Lightsaber:
-                            details.Lightsaber += value;
+                        case DroidStatSubType.Saberstaff:
                             break;
                         case DroidStatSubType.HeavyVibroblade:
                             details.HeavyVibroblade += value;
@@ -556,9 +555,6 @@ namespace SWLOR.Game.Server.Service
                             break;
                         case DroidStatSubType.TwinBlade:
                             details.TwinBlade += value;
-                            break;
-                        case DroidStatSubType.Saberstaff:
-                            details.Saberstaff += value;
                             break;
                         case DroidStatSubType.Katar:
                             details.Katar += value;
@@ -927,7 +923,7 @@ namespace SWLOR.Game.Server.Service
             DeleteLocalObject(droid, DroidControlItemVariable);
         }
 
-        private static void DespawnDroid(uint player)
+        private static void DespawnDroid(uint player, bool applyRecastDelay = true)
         {
             var droid = GetDroid(player);
             if (!GetIsObjectValid(droid))
@@ -948,7 +944,8 @@ namespace SWLOR.Game.Server.Service
             DestroyObject(droid, 0.1f);
             ClearTemporaryData(player, droid);
 
-            Recast.ApplyRecastDelay(player, RecastGroup.DroidController, RecastDelaySeconds);
+            if (applyRecastDelay)
+                Recast.ApplyRecastDelay(player, RecastGroup.DroidController, RecastDelaySeconds);
             CloseAppearanceEditor(player);
         }
 

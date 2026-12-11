@@ -88,7 +88,7 @@ namespace SWLOR.Game.Server.Service.GuiService
         AppearancePartBrowser = 83,
         CasinoSlot = 84,
         LanguageToken = 85,
-
+        PropertyAreaDescription = 104,
         DebugEnmity = 900,
         DebugNuiGallery = 901,
         AnimationDebug = 902,
