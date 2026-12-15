@@ -3485,6 +3485,20 @@
           "type": "resref",
           "value": "smug_housings"
         }
+      },
+      {
+        "__struct_id": 6,
+        "Area_Name": {
+          "type": "resref",
+          "value": "v_templeclear"
+        }
+      },
+      {
+        "__struct_id": 6,
+        "Area_Name": {
+          "type": "resref",
+          "value": "v_jeditemple_v3"
+        }
       }
     ]
   },
@@ -4251,6 +4265,20 @@
         "Mod_Hak": {
           "type": "cexostring",
           "value": "sw_t_season"
+        }
+      },
+      {
+        "__struct_id": 8,
+        "Mod_Hak": {
+          "type": "cexostring",
+          "value": "sw_t_k2court"
+        }
+      },
+      {
+        "__struct_id": 8,
+        "Mod_Hak": {
+          "type": "cexostring",
+          "value": "sw_t_k2vsc"
         }
       },
       {
