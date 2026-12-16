@@ -504,6 +504,16 @@
       "CompileModels": false
     },
     {
+      "Name": "sw_t_k2court",
+      "Path": "../SWLOR_Haks/sw_t_k2court/",
+      "CompileModels": false
+    },
+    {
+      "Name": "sw_t_k2vsc",
+      "Path": "../SWLOR_Haks/sw_t_k2vsc/",
+      "CompileModels": false
+    },
+    {
       "Name": "sw_t_cepcityex",
       "Path": "../SWLOR_Haks/sw_t_cepcityex/",
       "CompileModels": false
