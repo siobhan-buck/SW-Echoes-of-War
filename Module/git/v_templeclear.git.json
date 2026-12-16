@@ -97,10 +97,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -147,10 +146,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block D",
-            "id": 16814172
+            "0": "Forest Block D"
           }
         },
         "OnClick": {
@@ -325,10 +324,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -375,10 +373,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block D",
-            "id": 16814172
+            "0": "Forest Block D"
           }
         },
         "OnClick": {
@@ -553,10 +551,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -603,10 +600,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block D",
-            "id": 16814172
+            "0": "Forest Block D"
           }
         },
         "OnClick": {
@@ -781,10 +778,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -831,10 +827,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block D",
-            "id": 16814172
+            "0": "Forest Block D"
           }
         },
         "OnClick": {
@@ -1009,10 +1005,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -1059,10 +1054,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block B",
-            "id": 16814172
+            "0": "Forest Block B"
           }
         },
         "OnClick": {
@@ -1237,10 +1232,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -1287,10 +1281,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block B",
-            "id": 16814172
+            "0": "Forest Block B"
           }
         },
         "OnClick": {
@@ -1465,10 +1459,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -1515,10 +1508,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block B",
-            "id": 16814172
+            "0": "Forest Block B"
           }
         },
         "OnClick": {
@@ -1693,10 +1686,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -1743,10 +1735,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block B",
-            "id": 16814172
+            "0": "Forest Block B"
           }
         },
         "OnClick": {
@@ -1921,10 +1913,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -1971,10 +1962,10 @@
           "value": 0
         },
         "LocName": {
+          "id": 16814172,
           "type": "cexolocstring",
           "value": {
-            "0": "Forest Block B",
-            "id": 16814172
+            "0": "Forest Block B"
           }
         },
         "OnClick": {
@@ -2149,10 +2140,9 @@
           "value": 10
         },
         "Description": {
+          "id": 16814214,
           "type": "cexolocstring",
-          "value": {
-            "id": 16814214
-          }
+          "value": {}
         },
         "DisarmDC": {
           "type": "byte",
@@ -3835,10 +3825,10 @@
           "value": 0
         },
         "LocalizedName": {
+          "id": 14760,
           "type": "cexolocstring",
           "value": {
-            "0": "Clear_Exit",
-            "id": 14760
+            "0": "Clear_Exit"
           }
         },
         "OnClick": {
@@ -3962,10 +3952,10 @@
           "value": ""
         },
         "LocalizedName": {
+          "id": 14817,
           "type": "cexolocstring",
           "value": {
-            "0": "Clear_Enter",
-            "id": 14817
+            "0": "Clear_Enter"
           }
         },
         "MapNote": {
