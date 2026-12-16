@@ -33,10 +33,9 @@
     "value": 10
   },
   "Description": {
+    "id": 16814214,
     "type": "cexolocstring",
-    "value": {
-      "id": 16814214
-    }
+    "value": {}
   },
   "DisarmDC": {
     "type": "byte",
@@ -83,10 +82,10 @@
     "value": 0
   },
   "LocName": {
+    "id": 16814172,
     "type": "cexolocstring",
     "value": {
-      "0": "Forest Block B",
-      "id": 16814172
+      "0": "Forest Block B"
     }
   },
   "OnClick": {
