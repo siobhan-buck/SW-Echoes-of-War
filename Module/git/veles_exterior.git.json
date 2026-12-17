@@ -22199,7 +22199,7 @@
               },
               "ArmorPart_Belt": {
                 "type": "byte",
-                "value": 107
+                "value": 24
               },
               "ArmorPart_LBicep": {
                 "type": "byte",
@@ -22207,7 +22207,7 @@
               },
               "ArmorPart_LFArm": {
                 "type": "byte",
-                "value": 126
+                "value": 1
               },
               "ArmorPart_LFoot": {
                 "type": "byte",
@@ -22215,7 +22215,7 @@
               },
               "ArmorPart_LHand": {
                 "type": "byte",
-                "value": 109
+                "value": 1
               },
               "ArmorPart_LShin": {
                 "type": "byte",
@@ -22243,7 +22243,7 @@
               },
               "ArmorPart_RFArm": {
                 "type": "byte",
-                "value": 126
+                "value": 1
               },
               "ArmorPart_RFoot": {
                 "type": "byte",
@@ -22251,7 +22251,7 @@
               },
               "ArmorPart_RHand": {
                 "type": "byte",
-                "value": 109
+                "value": 1
               },
               "ArmorPart_Robe": {
                 "type": "byte",
@@ -22287,6 +22287,7 @@
               },
               "Cloth2Color": {
                 "type": "byte",
+                "value": 23
                 "value": 23
               },
               "Cost": {
@@ -22889,7 +22890,7 @@
               },
               "xArmorPart_Belt": {
                 "type": "word",
-                "value": 107
+                "value": 24
               },
               "xArmorPart_LBice": {
                 "type": "word",
@@ -22897,7 +22898,7 @@
               },
               "xArmorPart_LFArm": {
                 "type": "word",
-                "value": 126
+                "value": 1
               },
               "xArmorPart_LFoot": {
                 "type": "word",
@@ -22905,7 +22906,7 @@
               },
               "xArmorPart_LHand": {
                 "type": "word",
-                "value": 109
+                "value": 1
               },
               "xArmorPart_LShin": {
                 "type": "word",
@@ -22933,7 +22934,7 @@
               },
               "xArmorPart_RFArm": {
                 "type": "word",
-                "value": 126
+                "value": 1
               },
               "xArmorPart_RFoot": {
                 "type": "word",
@@ -22941,7 +22942,7 @@
               },
               "xArmorPart_RHand": {
                 "type": "word",
-                "value": 109
+                "value": 1
               },
               "xArmorPart_Robe": {
                 "type": "word",

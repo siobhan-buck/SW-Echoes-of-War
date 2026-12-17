@@ -167,8 +167,13 @@ that palette color, reflection included, on every layer, while a neutral color
 stays neutral on a colored swatch's row. A nearly neutral swatch has no
 reliable hue, so its ratio fades to plain scaling below about 8 levels of
 midtone chroma, and the rest of its row is added back only for colors within
-16 levels of it. `SWLOR_Haks/tools/TintRgbShading.py` is the reference the
-tests check every shader against.
+16 levels of it. Reflection coverage fades from the swatch row's to the
+layer's first palette row's over 8 levels from the swatch: the metal palette
+mixes shiny rows (coverage 0.5) and painted rows (0.8), and taking the nearest
+swatch's coverage outright made neighbouring dark metal colors flip between
+very dark and grey or silver as the nearest swatch changed (bug report
+2026-11-20 follow-up). `SWLOR_Haks/tools/TintRgbShading.py` is the reference
+the tests check every shader against.
 
 Do not offset the swatch row by the color's difference from its midtone, as
 the 2026-11-17 release did: a dark neutral color far from any neutral swatch
@@ -1183,6 +1188,15 @@ which never coats anything, not even a plain creature model; test with a
 duration such as `##dm_visualeffect 14 60`. The tint shaders then use the coat as the diffuse color, its
 alpha as the environment coverage, and the coat as the vertex-lit environment
 map, like the client's legacy path. At zero the palette path is unchanged.
+
+The coat reaches only the materials the server writes. Those are the tint
+selections from `tintmap.2da`, plus the undyed materials that
+`progfxcoat.2da` lists for a model that binds them: the Havoc lamp box
+`havoc_box` on chest 316. Such a material binds the same `progfx_coat` texture
+and `progFxCoat` parameter, and its shader (`fs_hav_static`) replaces only the
+authored diffuse; the lamp's emission still lights. `HavocGlowAssets.py`
+validates the 2DA against its model bindings. The `troopbracer` overlay on
+forearm 282 draws only glow pixels, which stay lit, so it binds no coat.
 
 `SWLOR_Haks/tools/ProgFxCoatAtlas.py` builds `sw_vfx/progfx_coat.tga` (4 x 2
 cells of 256 texels; hak overrides such as SWLOR's `vdu_tex_grstone` win over
