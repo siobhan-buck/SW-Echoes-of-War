@@ -3618,28 +3618,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("ref_jasioclase", 1)
                 .Component("hyphae_wood", 1);
 
-            // Statue of Darth Fomóíre
-            _builder.Create(RecipeType.StatueDarthFomoire, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Statues)
-                .Resref("structure_0937")
-                .Level(50)
-                .Quantity(1)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_arkoxit", 8)
-                .Component("ref_jasioclase", 5)
-                .Component("hyphae_wood", 5);
-
-            // Statue of Darth Fomóíre
-            _builder.Create(RecipeType.StatueDarthFomoire, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Statues)
-                .Resref("structure_0937")
-                .Level(50)
-                .Quantity(1)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_arkoxit", 8)
-                .Component("ref_jasioclase", 5)
-                .Component("hyphae_wood", 5);
-
             // Fridge, Stainless
             _builder.Create(RecipeType.FridgeStainless, SkillType.Fabrication)
                 .Category(RecipeCategoryType.Electronics)
