@@ -518,6 +518,16 @@ namespace SWLOR.Game.Server.Service.SkillService
             false,
             CombatPointCategoryType.Weapon)]
         TwinPistol = 52,
+
+        [Skill(SkillCategoryType.Languages,
+            "Echani",
+            20,
+            true,
+            "Ability to speak the Echani language.",
+            false,
+            false,
+            false)]
+        Echani = 53,
     }
 
     public class SkillAttribute : Attribute
