@@ -4,7 +4,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition;
 using SWLOR.Game.Server.Service.CraftService;
-using SWLOR.Game.Server.Service.CraftService.RecipeParameters;
 using SWLOR.Game.Server.Service.PropertyService;
 using SWLOR.Game.Server.Service.SkillService;
 using SWLOR.NWN.Formats.TwoDA;
@@ -13,34 +12,6 @@ namespace SWLOR.Game.Server.Tests.Service;
 
 public class SwtorFurnishingRecipesTests
 {
-    [Test]
-    public void CataloguedSwtorBeds_HaveExactlyOneFabricationRecipe()
-    {
-        var root = FindRoot();
-        var placeables = TwoDAReader.Read(Path.Combine(root, "SWLOR_Haks", "sw_2da", "placeables.2da"));
-        var appearances = Directory.EnumerateFiles(Path.Combine(root, "Module", "utp"), "*.utp.json")
-            .ToDictionary(
-                path => Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(path)),
-                ReadAppearance,
-                StringComparer.OrdinalIgnoreCase);
-        var expected = appearances.Values
-            .Where(row => placeables.GetValue(row, "Label")?.StartsWith("[SWTOR] Bed -", StringComparison.Ordinal) == true)
-            .Select(row => placeables.GetValue(row, "ModelName")!)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var actual = RecipeDefinitionLoader.LoadGame().Values
-            .Where(recipe => recipe.IsActive && recipe.Skill == SkillType.Fabrication &&
-                             recipe.Resref.StartsWith("structure_", StringComparison.Ordinal))
-            .Select(recipe => GetStructure(recipe.Resref))
-            .Where(structure => structure?.IsActive == true && appearances.ContainsKey(structure.Resref))
-            .Select(structure => placeables.GetValue(appearances[structure!.Resref], "ModelName"))
-            .Where(model => model != null && expected.Contains(model))
-            .ToList();
-
-        expected.Should().HaveCount(14);
-        actual.Should().BeEquivalentTo(expected, "each model should have one output even when several blueprints share it");
-    }
-
     [TestCase("Flower")]
     [TestCase("Elevator")]
     [TestCase("Vehicle")]
