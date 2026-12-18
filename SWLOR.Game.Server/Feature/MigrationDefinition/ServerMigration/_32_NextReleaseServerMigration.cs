@@ -45,6 +45,7 @@ public sealed class _32_NextReleaseServerMigration : IServerMigration
 
     public void Migrate()
     {
+        StoredItemSweep.MigrateEnzymes(Version);
         MoveTunicListingsToArmor();
         MoveStarshipsToNewEshanOrbit();
         MigrateStoredItems();

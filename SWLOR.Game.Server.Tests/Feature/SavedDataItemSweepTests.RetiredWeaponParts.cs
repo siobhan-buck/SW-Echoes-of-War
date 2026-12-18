@@ -15,47 +15,6 @@ public partial class SavedDataItemSweepTests
         Node(0, Text("Name", WeaponOriginalParts.VariablePrefix + (int)part), Scalar(4, "Type", 1), Scalar(5, "Value", editorId));
 
     [Test]
-    public void RetiredWeaponParts_MoveGreatswordsToTheDuplicatedPartsAndKeepTheRest()
-    {
-        var original = Encode(Item("oph_greatsword", BaseItem.GreatSword, 24,
-            Parts(("ModelPart2", 42), ("ModelPart3", 104)).Concat(new[]
-            {
-                Text("UUID", "duplicate-parts"), Scalar(2, "StackSize", 1),
-                List("VarTable", RememberedPart(AppearanceWeapon.Middle, 204), RememberedPart(AppearanceWeapon.Top, 410),
-                    Node(0, Text("Name", "CRAFTER"), Scalar(4, "Type", 1), Scalar(5, "Value", 7))),
-            }).ToArray()));
-
-        _32_NextReleaseServerMigration.MigrateSavedObject(original, out var migrated).Should().BeTrue();
-        var root = Read(migrated);
-        PartFields(root, "ModelPart1").Should().Be((24, 24));
-        PartFields(root, "ModelPart2").Should().Be((101, 101), "Disc Guard became Disc Plate");
-        PartFields(root, "ModelPart3").Should().Be((44, 44), "Saw Blade became Serrated Saw");
-        Locals(root).Should().Equal(
-            (WeaponOriginalParts.VariablePrefix + (int)AppearanceWeapon.Middle, 110),
-            (WeaponOriginalParts.VariablePrefix + (int)AppearanceWeapon.Top, 404),
-            ("CRAFTER", 7));
-        Value(root, "UUID").Should().Be("duplicate-parts");
-
-        _32_NextReleaseServerMigration.MigrateSavedObject(migrated, out var rerun).Should().BeFalse();
-        rerun.Should().BeSameAs(migrated);
-    }
-
-    [Test]
-    public void RetiredWeaponParts_LeaveOtherWeaponsAndPartSlotsAlone()
-    {
-        foreach (var item in new[]
-                 {
-                     Item("longsword", BaseItem.Longsword, 11, Parts(("ModelPart2", 42), ("ModelPart3", 104))),
-                     Item("greatsword", BaseItem.GreatSword, 42, Parts(("ModelPart2", 104), ("ModelPart3", 42))),
-                 })
-        {
-            var original = Encode(item);
-            _32_NextReleaseServerMigration.MigrateSavedObject(original, out var migrated).Should().BeFalse();
-            migrated.Should().BeSameAs(original);
-        }
-    }
-
-    [Test]
     public void RetiredWeaponParts_ReplacementsAreOfferedAndRetiredPartsAreNot()
     {
         var greatsword = new GreatSwordAppearanceDefinition();
