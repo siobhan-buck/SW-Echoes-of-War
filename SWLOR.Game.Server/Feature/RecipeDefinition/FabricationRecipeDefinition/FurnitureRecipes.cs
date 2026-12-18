@@ -168,15 +168,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("wood", 2)
                 .Component("ref_veldite", 1);
 
-            // Bed, Single (Cream)
-            _builder.Create(RecipeType.SwtorBedSingleCream, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0441")
-                .Level(3)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("lth_ruined", 2)
-                .Component("fiberp_ruined", 1);
-
             // Trash Can, Round (Teal Lights)
             _builder.Create(RecipeType.SwtorTrashCanRoundTealLights, SkillType.Fabrication)
                 .Category(RecipeCategoryType.MiscellaneousFurniture)
