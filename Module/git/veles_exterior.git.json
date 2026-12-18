@@ -22288,7 +22288,6 @@
               "Cloth2Color": {
                 "type": "byte",
                 "value": 23
-                "value": 23
               },
               "Cost": {
                 "type": "dword",
