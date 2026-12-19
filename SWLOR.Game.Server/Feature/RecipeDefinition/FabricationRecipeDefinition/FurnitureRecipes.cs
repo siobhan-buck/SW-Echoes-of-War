@@ -168,24 +168,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("wood", 2)
                 .Component("ref_veldite", 1);
 
-            // Trash Can, Round (Teal Lights)
-            _builder.Create(RecipeType.SwtorTrashCanRoundTealLights, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0862")
-                .Level(3)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("wood", 2)
-                .Component("ref_veldite", 1);
-
-            // Trash Can, Metal (Chute)
-            _builder.Create(RecipeType.SwtorTrashCanMetalChute, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0863")
-                .Level(3)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("wood", 2)
-                .Component("ref_veldite", 1);
-
             // Rope Coil
             _builder.Create(RecipeType.RopeCoil, SkillType.Fabrication)
                 .Category(RecipeCategoryType.MiscellaneousFurniture)
@@ -537,15 +519,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .EnhancementSlots(RecipeEnhancementType.Structure, 1)
                 .Component("ref_veldite", 5)
                 .Component("wood", 5);
-;
-            // Lamp, Angled Desk
-            _builder.Create(RecipeType.SwtorLampAngledDesk, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Lighting)
-                .Resref("structure_0673")
-                .Level(9)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("ref_veldite", 5)
-                .Component("wood", 5);
 
             // Torch Bracket
             _builder.Create(RecipeType.TorchBracket, SkillType.Fabrication)
@@ -848,42 +821,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("ref_scordspar", 2)
                 .Component("lth_flawed", 4);
 
-            // Bed, Bunk (Cream)
-            _builder.Create(RecipeType.SwtorBedBunkCream, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0437")
-                .Level(13)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("ref_scordspar", 2)
-                .Component("lth_flawed", 4);
-
-            // Bed, Bunk, Open Frame
-            _builder.Create(RecipeType.SwtorBedBunkOpenFrame, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0438")
-                .Level(13)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("ref_scordspar", 2)
-                .Component("lth_flawed", 4);
-
-            // Bed, Ship Bunk (Dark)
-            _builder.Create(RecipeType.SwtorBedShipBunkDark, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0439")
-                .Level(13)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("ref_scordspar", 2)
-                .Component("lth_flawed", 4);
-
-            // Bed, Ship Bunk (Light)
-            _builder.Create(RecipeType.SwtorBedShipBunkLight, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0440")
-                .Level(13)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("ref_scordspar", 2)
-                .Component("lth_flawed", 4);
-
             // Brazier, Round
             _builder.Create(RecipeType.BrazierRound, SkillType.Fabrication)
                 .Category(RecipeCategoryType.Lighting)
@@ -943,15 +880,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .EnhancementSlots(RecipeEnhancementType.Structure, 1)
                 .Component("fine_wood", 2)
                 .Component("fiberp_flawed", 3);
-
-            // Bed, Four-Poster (Blue Metal)
-            _builder.Create(RecipeType.SwtorBedFourPosterBlueMetal, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0449")
-                .Level(14)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 3)
-                .Component("ref_scordspar", 2);
 
             // Bed, Four-Poster (Blue Metal)
             _builder.Create(RecipeType.SwtorBedFourPosterBlueMetal, SkillType.Fabrication)
@@ -1087,60 +1015,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("fiberp_flawed", 2)
                 .Component("lth_flawed", 3);
 
-            // Rug, Octagonal (Blue)
-            _builder.Create(RecipeType.SwtorRugOctagonalBlue, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0781")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
-            // Rug, Ornate Border (Red)
-            _builder.Create(RecipeType.SwtorRugOrnateBorderRed, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0789")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
-            // Rug, Floral Border (Teal)
-            _builder.Create(RecipeType.SwtorRugFloralBorderTeal, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0790")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
-            // Rug, Angular Stripe (Red)
-            _builder.Create(RecipeType.SwtorRugAngularStripeRed, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0791")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
-            // Rug, Angular Stripe (Blue)
-            _builder.Create(RecipeType.SwtorRugAngularStripeBlue, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0792")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
-            // Rug, Gold Filigree
-            _builder.Create(RecipeType.SwtorRugGoldFiligree, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Flooring)
-                .Resref("structure_0793")
-                .Level(15)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fiberp_flawed", 2)
-                .Component("lth_flawed", 3);
-
             // Statue, Guardian
             _builder.Create(RecipeType.StatueGuardian, SkillType.Fabrication)
                 .Category(RecipeCategoryType.Statues)
@@ -1187,96 +1061,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Resref("structure_0241")
                 .Level(16)
                 .Quantity(1)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("lth_flawed", 6);
-
-            // Bed, Double (Navy)
-            _builder.Create(RecipeType.SwtorBedDoubleNavy, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0442")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Bed, Double, Bronze Frame
-            _builder.Create(RecipeType.SwtorBedDoubleBronzeFrame, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0443")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Bed, Double (Orange)
-            _builder.Create(RecipeType.SwtorBedDoubleOrange, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0444")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Bed, Double (Purple)
-            _builder.Create(RecipeType.SwtorBedDoublePurple, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0445")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Bed, Double (Grey Stripe)
-            _builder.Create(RecipeType.SwtorBedDoubleGreyStripe, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0446")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Bed, Mandalorian (Olive)
-            _builder.Create(RecipeType.SwtorBedMandalorianOlive, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0448")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("fiberp_flawed", 2);
-
-            // Couch, Steel Frame (Black)
-            _builder.Create(RecipeType.SwtorCouchSteelFrameBlack, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0544")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("lth_flawed", 6);
-
-            // Couch, Curved (Red)
-            _builder.Create(RecipeType.SwtorCouchCurvedRed, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0816")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("lth_flawed", 6);
-
-            // Couch, Sectional (Blue)
-            _builder.Create(RecipeType.SwtorCouchSectionalBlue, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0817")
-                .Level(16)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 4)
-                .Component("lth_flawed", 6);
-
-            // Couch, Long (Red and Cream)
-            _builder.Create(RecipeType.SwtorCouchLongRedCream, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0818")
-                .Level(16)
                 .EnhancementSlots(RecipeEnhancementType.Structure, 1)
                 .Component("fine_wood", 4)
                 .Component("lth_flawed", 6);
@@ -1511,69 +1295,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .EnhancementSlots(RecipeEnhancementType.Structure, 1)
                 .Component("fine_wood", 4)
                 .Component("fiberp_flawed", 4);
-
-            // Jukebox, Twin Horn (Red)
-            _builder.Create(RecipeType.SwtorJukeboxTwinHornRed, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Electronics)
-                .Resref("structure_0659")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("elec_flawed", 5)
-                .Component("ref_scordspar", 3);
-
-            // Jukebox, Twin Horn (Blue)
-            _builder.Create(RecipeType.SwtorJukeboxTwinHornBlue, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Electronics)
-                .Resref("structure_0660")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("elec_flawed", 5)
-                .Component("ref_scordspar", 3);
-
-            // Jukebox, Arched (Silver)
-            _builder.Create(RecipeType.SwtorJukeboxArchedSilver, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Electronics)
-                .Resref("structure_0661")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("elec_flawed", 5)
-                .Component("ref_scordspar", 3);
-
-            // Jukebox, Arched (Blue and Gold)
-            _builder.Create(RecipeType.SwtorJukeboxArchedBlueGold, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Electronics)
-                .Resref("structure_0662")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("elec_flawed", 5)
-                .Component("ref_scordspar", 3);
-
-            // Jukebox, Arched (Silver and Green)
-            _builder.Create(RecipeType.SwtorJukeboxArchedSilverGreen, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Electronics)
-                .Resref("structure_0663")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("elec_flawed", 5)
-                .Component("ref_scordspar", 3);
-
-            // Poster, Sandwich Ad (Brown)
-            _builder.Create(RecipeType.SwtorPosterSandwichAdBrown, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0761")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 5)
-                .Component("fiberp_flawed", 3);
-
-            // Poster, Sandwich Ad (Purple)
-            _builder.Create(RecipeType.SwtorPosterSandwichAdPurple, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0762")
-                .Level(18)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 1)
-                .Component("fine_wood", 5)
-                .Component("fiberp_flawed", 3);
 
             // Jukebox, Twin Horn (Red)
             _builder.Create(RecipeType.SwtorJukeboxTwinHornRed, SkillType.Fabrication)
@@ -1994,51 +1715,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("ref_plagionite", 3)
                 .Component("ancient_wood", 1);
 
-            // Crate, Reinforced (Yellow Trim)
-            _builder.Create(RecipeType.SwtorCrateReinforcedYellowTrim, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0546")
-                .Level(22)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 1);
-
-            // Locker, Metal (Green)
-            _builder.Create(RecipeType.SwtorLockerMetalGreen, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0675")
-                .Level(22)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 1);
-
-            // Locker, Metal (Grey)
-            _builder.Create(RecipeType.SwtorLockerMetalGrey, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0676")
-                .Level(22)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 1);
-
-            // Locker, Metal (Orange)
-            _builder.Create(RecipeType.SwtorLockerMetalOrange, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0677")
-                .Level(22)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 1);
-
-            // Safe, Compact Metal
-            _builder.Create(RecipeType.SwtorSafeCompactMetal, SkillType.Fabrication)
-                .Category(RecipeCategoryType.MiscellaneousFurniture)
-                .Resref("structure_0795")
-                .Level(22)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 1);
-
             // Pedestal, Sword
             _builder.Create(RecipeType.PedestalSword, SkillType.Fabrication)
                 .Category(RecipeCategoryType.Statues)
@@ -2105,87 +1781,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Resref("structure_0087")
                 .Level(23)
                 .Quantity(1)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Bed, Wooden Frame (Teal)
-            _builder.Create(RecipeType.SwtorBedWoodenFrameTeal, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0450")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ancient_wood", 2)
-                .Component("fiberp_good", 1);
-
-            // Table, Cantina (Large)
-            _builder.Create(RecipeType.SwtorTableCantinaLarge, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0826")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Cantina Set (Four Seats)
-            _builder.Create(RecipeType.SwtorTableCantinaSetFourSeats, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0827")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Cantina (Small)
-            _builder.Create(RecipeType.SwtorTableCantinaSmall, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0828")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Cantina Set (Two Seats)
-            _builder.Create(RecipeType.SwtorTableCantinaSetTwoSeats, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0829")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Illuminated, Round
-            _builder.Create(RecipeType.SwtorTableIlluminatedRound, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0837")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Illuminated, Stools (With Drinks)
-            _builder.Create(RecipeType.SwtorTableIlluminatedStoolsWithDrinks, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0838")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Illuminated, Stools
-            _builder.Create(RecipeType.SwtorTableIlluminatedStools, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0839")
-                .Level(23)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_plagionite", 3)
-                .Component("ancient_wood", 3);
-
-            // Table, Rectangular (With Drinks)
-            _builder.Create(RecipeType.SwtorTableRectangularWithDrinks, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Surfaces)
-                .Resref("structure_0840")
-                .Level(23)
                 .EnhancementSlots(RecipeEnhancementType.Structure, 2)
                 .Component("ref_plagionite", 3)
                 .Component("ancient_wood", 3);
@@ -2936,60 +2531,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("aracia_wood", 2)
                 .Component("ref_keromber", 1);
 
-            // Cabinet, Display (Narrow)
-            _builder.Create(RecipeType.SwtorCabinetDisplayNarrow, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0934")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_keromber", 2)
-                .Component("fiberp_imperfect", 2);
-
-            // Cabinet, Display (Wide)
-            _builder.Create(RecipeType.SwtorCabinetDisplayWide, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0935")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_keromber", 2)
-                .Component("fiberp_imperfect", 2);
-
-            // Cabinet, Display (Stocked)
-            _builder.Create(RecipeType.SwtorCabinetDisplayStocked, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0936")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_keromber", 2)
-                .Component("fiberp_imperfect", 2);
-
-            // Bench, Angled (Tan)
-            _builder.Create(RecipeType.SwtorBenchAngledTan, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0483")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("aracia_wood", 2)
-                .Component("ref_keromber", 1);
-
-            // Bench, Segmented (Dark Grey)
-            _builder.Create(RecipeType.SwtorBenchSegmentedDarkGrey, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0484")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("aracia_wood", 2)
-                .Component("ref_keromber", 1);
-
-            // Bench, Segmented (Blue Grey)
-            _builder.Create(RecipeType.SwtorBenchSegmentedBlueGrey, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Seating)
-                .Resref("structure_0485")
-                .Level(32)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("aracia_wood", 2)
-                .Component("ref_keromber", 1);
-
             // Table, Stone, Large
             _builder.Create(RecipeType.TableStoneLarge, SkillType.Fabrication)
                 .Category(RecipeCategoryType.Surfaces)
@@ -3413,15 +2954,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .Component("ref_keromber", 5)
                 .Component("aracia_wood", 3);
 
-            // Bed, Jedi Stone
-            _builder.Create(RecipeType.SwtorBedJediStone, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Bed)
-                .Resref("structure_0447")
-                .Level(38)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_keromber", 5)
-                .Component("aracia_wood", 3);
-
             // Mirror
             _builder.Create(RecipeType.Mirror, SkillType.Fabrication)
                 .Category(RecipeCategoryType.MiscellaneousFurniture)
@@ -3758,24 +3290,6 @@ namespace SWLOR.Game.Server.Feature.RecipeDefinition.FabricationRecipeDefinition
                 .EnhancementSlots(RecipeEnhancementType.Structure, 2)
                 .Component("ref_jasioclase", 3)
                 .Component("fiberp_high", 2);
-
-            // Bookshelf, Jedi Archive (Red)
-            _builder.Create(RecipeType.SwtorBookshelfJediArchiveRed, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0653")
-                .Level(43)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_jasioclase", 4)
-                .Component("fiberp_high", 4);
-
-            // Bookshelf, Jedi Archive (Green)
-            _builder.Create(RecipeType.SwtorBookshelfJediArchiveGreen, SkillType.Fabrication)
-                .Category(RecipeCategoryType.Fixtures)
-                .Resref("structure_0654")
-                .Level(43)
-                .EnhancementSlots(RecipeEnhancementType.Structure, 2)
-                .Component("ref_jasioclase", 4)
-                .Component("fiberp_high", 4);
 
             // Bookshelf, Jedi Archive (Red)
             _builder.Create(RecipeType.SwtorBookshelfJediArchiveRed, SkillType.Fabrication)
