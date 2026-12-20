@@ -71,7 +71,7 @@
   },
   "ModelPart1": {
     "type": "byte",
-    "value": 276
+    "value": 0
   },
   "PaletteID": {
     "type": "byte",

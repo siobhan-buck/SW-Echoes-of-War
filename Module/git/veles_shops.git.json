@@ -152505,7 +152505,7 @@
                     },
                     "ModelPart1": {
                       "type": "byte",
-                      "value": 268
+                      "value": 0
                     },
                     "Plot": {
                       "type": "byte",

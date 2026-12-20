@@ -96166,7 +96166,7 @@
                     },
                     "ModelPart1": {
                       "type": "byte",
-                      "value": 268
+                      "value": 0
                     },
                     "Plot": {
                       "type": "byte",
@@ -107140,7 +107140,7 @@
         },
         "XPosition": {
           "type": "float",
-          "value": 89.9299545288086
+          "value": 89.92995452880859
         },
         "YOrientation": {
           "type": "float",
@@ -142262,6 +142262,7 @@
         }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142304,6 +142305,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142315,10 +142317,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142330,10 +142332,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142345,8 +142347,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_051"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142369,10 +142370,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142415,6 +142416,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142426,10 +142428,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": "ward"
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142441,10 +142443,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142456,8 +142458,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_052"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142480,10 +142481,10 @@
         "ZPosition": {
           "type": "float",
           "value": 0.0
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142526,6 +142527,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142537,10 +142539,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142552,10 +142554,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_TRANSFER"
@@ -142567,10 +142569,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": "ESHAN_PORT"
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142582,8 +142584,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_053"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142606,10 +142607,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142652,6 +142653,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142663,10 +142665,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142678,10 +142680,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142693,8 +142695,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_057"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142717,10 +142718,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142763,6 +142764,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142774,10 +142776,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142789,10 +142791,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_TRANSFER"
@@ -142804,10 +142806,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": "WP_eshan_mountw"
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142819,8 +142821,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_058"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142843,10 +142844,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -142889,6 +142890,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -142900,10 +142902,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -142915,10 +142917,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -142930,8 +142932,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_081"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -142954,10 +142955,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -143000,6 +143001,7 @@
           "type": "list",
           "value": [
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_SCENE"
@@ -143011,10 +143013,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_HOST"
@@ -143026,10 +143028,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": ""
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_TRANSFER"
@@ -143041,10 +143043,10 @@
               "Value": {
                 "type": "cexostring",
                 "value": "WP_eshan_city_entrance"
-              },
-              "__struct_id": 0
+              }
             },
             {
+              "__struct_id": 0,
               "Name": {
                 "type": "cexostring",
                 "value": "ECHANI_NEXT"
@@ -143056,8 +143058,7 @@
               "Value": {
                 "type": "cexostring",
                 "value": "es_monk_path_082"
-              },
-              "__struct_id": 0
+              }
             }
           ]
         },
@@ -143080,10 +143081,10 @@
         "ZPosition": {
           "type": "float",
           "value": -5.222045729169622e-06
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -143147,10 +143148,10 @@
         "ZPosition": {
           "type": "float",
           "value": 0.0
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -143214,10 +143215,10 @@
         "ZPosition": {
           "type": "float",
           "value": 0.0
-        },
-        "__struct_id": 5
+        }
       },
       {
+        "__struct_id": 5,
         "Appearance": {
           "type": "byte",
           "value": 1
@@ -143281,8 +143282,7 @@
         "ZPosition": {
           "type": "float",
           "value": 0.0
-        },
-        "__struct_id": 5
+        }
       }
     ]
   }
