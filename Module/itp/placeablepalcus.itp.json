@@ -35363,6 +35363,66 @@
                           "LIST": {
                             "type": "list",
                             "value": [
+                                {
+                                  "__struct_id": 0,
+                                  "RESREF": {
+                                    "type": "resref",
+                                    "value": "c5v_blk01"
+                                  },
+                                  "NAME": {
+                                    "type": "cexostring",
+                                    "value": "Forest Block A"
+                                  },
+                                  "STRREF": {
+                                    "type": "dword",
+                                    "value": 16814172
+                                  }
+                                },
+                                {
+                                  "__struct_id": 0,
+                                  "RESREF": {
+                                    "type": "resref",
+                                    "value": "c5v_blk02"
+                                  },
+                                  "NAME": {
+                                    "type": "cexostring",
+                                    "value": "Forest Block B"
+                                  },
+                                  "STRREF": {
+                                    "type": "dword",
+                                    "value": 16814172
+                                  }
+                                },
+                                {
+                                  "__struct_id": 0,
+                                  "RESREF": {
+                                    "type": "resref",
+                                    "value": "c5v_blk03"
+                                  },
+                                  "NAME": {
+                                    "type": "cexostring",
+                                    "value": "Forest Block C"
+                                  },
+                                  "STRREF": {
+                                    "type": "dword",
+                                    "value": 16814172
+                                  }
+                                },
+                                {
+                                  "__struct_id": 0,
+                                  "RESREF": {
+                                    "type": "resref",
+                                    "value": "c5v_blk04"
+                                  },
+                                  "NAME": {
+                                    "type": "cexostring",
+                                    "value": "Forest Block D"
+                                  },
+                                  "STRREF": {
+                                    "type": "dword",
+                                    "value": 16814172
+                                  }
+                                },
                               {
                                 "__struct_id": 0,
                                 "RESREF": {
