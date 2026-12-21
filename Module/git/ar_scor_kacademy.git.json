@@ -150644,7 +150644,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 32100
+          "value": 32132
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -180569,7 +180569,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 32100
+          "value": 32132
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -180816,7 +180816,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 32100
+          "value": 32132
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -181963,7 +181963,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 32099
+          "value": 32131
         },
         "AutoRemoveKey": {
           "type": "byte",

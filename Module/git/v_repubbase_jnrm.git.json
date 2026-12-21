@@ -752,7 +752,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 32096
+          "value": 32128
         },
         "AutoRemoveKey": {
           "type": "byte",
