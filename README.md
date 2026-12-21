@@ -7,11 +7,9 @@ Discord: https://discord.gg/qBgR9hJefs
 
 # Project Description
 
-This project contains the C# source code used on the Star Wars: Legends of the Old Republic server. 
+This project contains the C# source code used on the Star Wars: Echoes of War server. 
 
 It serves as a replacement for NWScript and handles most server features and functions. This is possible by using the NWNX_DotNet plugin for NWNX.
-
-Refer to the quick start guide below and be sure to post any issues on our forums. The link to the forums is above.
 
 # Prerequisites: 
 
