@@ -21,6 +21,12 @@ namespace SWLOR.Game.Server.Enumeration
         public string Name { get; set; }
         public bool IsActive { get; set; }
 
+        /// <summary>
+        /// When true, a task the player completes is replaced on their guild task board by a different task of the same rank,
+        /// so they can keep taking tasks of that tier. When false, a completed task stays off the board until the next server start.
+        /// </summary>
+        public bool TasksRefreshAfterCompletion { get; set; }
+
         public GuildAttribute(string name, bool isActive)
         {
             Name = name;

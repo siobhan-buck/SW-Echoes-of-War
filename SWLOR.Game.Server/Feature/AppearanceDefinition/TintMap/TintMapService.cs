@@ -126,6 +126,14 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.TintMap
                 HelmetModelRenderer.Release(item);
         }
 
+        [NWNEventHandler(ScriptName.OnItemEquipValidateBefore)]
+        public static void OnAppearanceItemEquipping()
+        {
+            var item = StringToObject(EventsPlugin.GetEventData("ITEM"));
+            if (GetIsObjectValid(item) && GetItemInSlot(InventorySlot.Head, OBJECT_SELF) != item)
+                HelmetModelRenderer.ClearStaleProjectionMarker(item);
+        }
+
         [NWNEventHandler(ScriptName.OnItemEquipValidateAfter)]
         [NWNEventHandler(ScriptName.OnItemUnequipAfter)]
         public static void OnAppearanceEquipmentChanged()
@@ -151,7 +159,9 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.TintMap
                 return;
 
             PowerGloveFit.Apply(creature);
+            HornFit.Apply(creature);
             TwinPistolEquipment.RefreshAppearance(creature);
+            WeaponHandFit.Apply(creature);
 
             // Rebuild the complete tint state in one pass. Parameter-scoped wildcard resets are
             // not reliable for modular creatures: on the game client they can discard palette
@@ -209,6 +219,8 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.TintMap
                             GetEffectiveColor(creature, selection, layer));
                 }
             }
+
+            ProgFxCoatRenderer.Apply(creature, selections, resetShaderOverrides);
         }
 
         private static void ProjectNativeRobeColors(uint creature, IReadOnlyList<TintMapMaterialSelection> selections,

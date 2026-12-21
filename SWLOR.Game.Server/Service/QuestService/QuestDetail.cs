@@ -90,7 +90,10 @@ namespace SWLOR.Game.Server.Service.QuestService
             // If they haven't accepted it yet, this will be null.
             var playerId = GetObjectUUID(player);
             var dbPlayer = DB.Get<Player>(playerId);
-            var quest = dbPlayer.Quests.ContainsKey(QuestId) ? dbPlayer.Quests[QuestId] : null;
+            if (dbPlayer == null)
+                return false;
+
+            dbPlayer.Quests.TryGetValue(QuestId, out var quest);
 
             // If the status is null, it's assumed that the player hasn't accepted it yet.
             if (quest != null)
@@ -145,7 +148,7 @@ namespace SWLOR.Game.Server.Service.QuestService
             // Has the player even accepted this quest?
             var playerId = GetObjectUUID(player);
             var dbPlayer = DB.Get<Player>(playerId);
-            var quest = dbPlayer.Quests.ContainsKey(QuestId) ? dbPlayer.Quests[QuestId] : null;
+            var quest = dbPlayer != null && dbPlayer.Quests.ContainsKey(QuestId) ? dbPlayer.Quests[QuestId] : null;
 
             if (quest == null || quest.DateLastCompleted != null) return false;
 
@@ -225,7 +228,8 @@ namespace SWLOR.Game.Server.Service.QuestService
 
             var playerId = GetObjectUUID(player);
             var dbPlayer = DB.Get<Player>(playerId);
-            if (!dbPlayer.Quests.ContainsKey(QuestId))
+            // DM-possessed creatures have no player record.
+            if (dbPlayer == null || !dbPlayer.Quests.ContainsKey(QuestId))
                 return;
 
             // This is a repeatable quest. Mark the completion date to now

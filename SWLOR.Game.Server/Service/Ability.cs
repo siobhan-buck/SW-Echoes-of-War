@@ -5,6 +5,7 @@ using SWLOR.Game.Server.Feature;
 using SWLOR.Game.Server.Feature.AbilityDefinition;
 using SWLOR.Game.Server.Feature.StatusEffectDefinition;
 using SWLOR.Game.Server.Service.AbilityService;
+using SWLOR.NWN.API.NWNX;
 using SWLOR.Game.Server.Service.CombatRecorderService;
 using SWLOR.Game.Server.Service.CombatService;
 using SWLOR.Game.Server.Service.LogService;
@@ -543,6 +544,18 @@ namespace SWLOR.Game.Server.Service
             var effect = GetSuccessfulImpactVisualEffect(activator);
             var visuals = new AbilityImpactVisualEffects(effect);
             return recipient => PlaySuccessfulImpactVisualEffect(visuals, recipient);
+        }
+
+        /// <summary>
+        /// Shows an instant visual effect on <paramref name="target"/> to one player only, so feedback
+        /// for a hidden creature never marks its position for anyone else.
+        /// </summary>
+        public static void ShowVisualEffectToPlayer(uint player, uint target, VisualEffect visualEffect)
+        {
+            if (visualEffect == VisualEffect.None || !GetIsObjectValid(target) || !GetIsPC(player) || GetIsDM(player))
+                return;
+
+            PlayerPlugin.ApplyInstantVisualEffectToObject(player, target, visualEffect);
         }
 
         /// <summary>Returns the current impact's visual reference for a later independent combat event.</summary>
@@ -1169,6 +1182,7 @@ namespace SWLOR.Game.Server.Service
                 }
 
                 aura.Auras.RemoveAt(0);
+                ToggleDeactivationNotice.SendAura(activator, removeType, type);
             }
 
             aura.Auras.Add(new PlayerAuraDetail(type, targetsSelf, targetsParty, targetsEnemies, successfulImpactVisualEffect));
@@ -1258,10 +1272,9 @@ namespace SWLOR.Game.Server.Service
 
             // Aura is active and player wants to deactivate it.
             // Remove it from the list and send a notification message.
-            var effectName = StatusEffect.GetStatusEffectName(type);
             if (RemoveAura(activator, type))
             {
-                SendMessageToPC(activator, ColorToken.Red($"Aura '{effectName}' deactivated."));
+                ToggleDeactivationNotice.SendAura(activator, type);
                 return false;
             }
 
@@ -1700,7 +1713,7 @@ namespace SWLOR.Game.Server.Service
                 if (areaVisualEffect != VisualEffect.None &&
                     GetIsObjectValid(GetAreaFromLocation(center)))
                 {
-                    ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(areaVisualEffect), center);
+                    VisualEffectPlayback.ApplyAtLocation(areaVisualEffect, center);
                 }
 
                 totalDamage = ApplyCombatImpactToCreatures(
@@ -1995,7 +2008,8 @@ namespace SWLOR.Game.Server.Service
                 flashDuration,
                 true,
                 geometry.Shape,
-                null);
+                null,
+                isImpactFlash: true);
         }
 
         private static int ApplyCombatImpactInShape(
@@ -2041,7 +2055,7 @@ namespace SWLOR.Game.Server.Service
             {
                 if (areaVisualEffect != VisualEffect.None)
                 {
-                    ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(areaVisualEffect), origin);
+                    VisualEffectPlayback.ApplyAtLocation(areaVisualEffect, origin);
                 }
             }
 
@@ -2144,7 +2158,7 @@ namespace SWLOR.Game.Server.Service
                     {
                         if (alwaysApplyAreaVisualEffect && areaVisualEffect != VisualEffect.None)
                         {
-                            ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(areaVisualEffect), areaVisualLocation);
+                            VisualEffectPlayback.ApplyAtLocation(areaVisualEffect, areaVisualLocation);
                         }
 
                         if (sendsNoTargetMessage)
@@ -2174,7 +2188,7 @@ namespace SWLOR.Game.Server.Service
 
                     if (areaVisualEffect != VisualEffect.None)
                     {
-                        ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(areaVisualEffect), areaVisualLocation);
+                        VisualEffectPlayback.ApplyAtLocation(areaVisualEffect, areaVisualLocation);
                     }
 
                     ApplyCombatImpactToCreatures(
@@ -2539,6 +2553,61 @@ namespace SWLOR.Game.Server.Service
                    Math.Abs(rotatedY) <= width * 0.5f;
         }
 
+        /// <summary>
+        /// Fires a blaster bolt from the shooter at each target this impact rolled against, on each shot beat of its
+        /// authored pistol clip, whatever weapon is held. A missed target gets the miss variant of the bolt.
+        /// </summary>
+        private static void FireAuthoredShotBolts(uint activator, TrackedAbilityImpact impact)
+        {
+            var beats = AnimationService.AuthoredShotBeats.For(impact?.Ability.AuthoredImpactAnimation);
+            if (beats.Count == 0)
+                return;
+
+            var area = GetArea(activator);
+            for (var beat = 0; beat < beats.Count; beat++)
+            {
+                var beatIndex = beat;
+                // Every roll of the impact has resolved by the first beat, so each beat shows its own roll's result.
+                AssignCommand(GetModule(), () => DelayCommand(beats[beatIndex], () =>
+                {
+                    if (!GetIsObjectValid(activator) || GetIsDead(activator) || GetArea(activator) != area)
+                        return;
+
+                    var shots = impact.ShotTargets.Where(shot => shot.Target != activator).ToList();
+                    foreach (var (target, hit) in AnimationService.AuthoredShotBeats.ShotsOnBeat(beatIndex, beats.Count, shots))
+                    {
+                        if (!GetIsObjectValid(target) || GetArea(target) != area)
+                            continue;
+
+                        // A MIRV projectile leaves the effect's creator; a missed shot flies past the target.
+                        AssignCommand(activator, () => ApplyEffectToObject(
+                            DurationType.Instant, EffectVisualEffect(VisualEffect.Mirv_StarWars_Bolt2, nMissEffect: !hit), target));
+                    }
+                }));
+            }
+        }
+
+        /// <summary>
+        /// A player's pistol shot used without a pistol: a rifle fires its own native shot, and a melee weapon or bare
+        /// hands play the mismatched-grip cast gesture, instead of the native Point Pistol pose.
+        /// </summary>
+        private static bool TryPlayPistolShotFallback(uint activator, AbilityDetail ability)
+        {
+            var fallback = AnimationService.AbilityAnimationBinding.ShotFallback(ability, activator);
+            if (fallback == AnimationService.PistolShotFallback.None)
+                return false;
+
+            if (fallback == AnimationService.PistolShotFallback.RifleShot &&
+                NamedAnimation.Play(activator, AnimationService.AbilityAnimationBinding.RifleShot,
+                    equipmentRequirement: AnimationService.AnimationEquipmentRequirement.Rifle) != null)
+                return true;
+
+            var gestureSeconds = ability.AuthoredImpactAnimation.Duration;
+            AssignCommand(activator, () => PistolAnimationRemap.PlayAnimationPreservingExplicitThrow(
+                activator, Animation.CastOutAnimation, 1f, gestureSeconds, immediate: true));
+            return true;
+        }
+
         /// <summary>Plays the current ability's declared impact gesture independently of target outcomes.</summary>
         public static void PlayAbilityImpactAnimation(uint activator) =>
             PlayCombatImpactAnimation(activator, Animation.Invalid);
@@ -2548,13 +2617,16 @@ namespace SWLOR.Game.Server.Service
         /// </summary>
         private static void PlayCombatImpactAnimation(uint activator, Animation impactAnimation)
         {
-            var trackedAbility = GetTrackedAbilityImpact(activator)?.Ability;
+            var trackedImpact = GetTrackedAbilityImpact(activator);
+            var trackedAbility = trackedImpact?.Ability;
 
             // Queued weapon abilities resolve inside the engine's landed auto-attack. Playing a
             // scripted impact animation here would enqueue a second swing after the real hit,
             // which becomes especially visible after a lethal attack has already killed its target.
             if (trackedAbility?.ActivationType == AbilityActivationType.Weapon)
                 return;
+
+            FireAuthoredShotBolts(activator, trackedImpact);
 
             var animation = impactAnimation == Animation.Invalid
                 ? trackedAbility?.ImpactAnimationType ?? Animation.Invalid
@@ -2571,6 +2643,9 @@ namespace SWLOR.Game.Server.Service
                 NamedAnimation.Play(activator, authoredImpact, equipmentRequirement: trackedAbility.AnimationEquipmentRequirement);
                 return;
             }
+
+            if (TryPlayPistolShotFallback(activator, trackedAbility))
+                return;
 
             // Native impact carriers must not reuse a preceding named clip's replacements.
             NamedAnimation.ReleaseForNativePlayback(activator);
@@ -2748,7 +2823,7 @@ namespace SWLOR.Game.Server.Service
                 if (trackedImpact?.VisualEffects.Effect is { } authoredEffect && authoredEffect != VisualEffect.None)
                     PlaySuccessfulImpactVisualEffect(activator, target);
                 else if (targetVisualEffect != VisualEffect.None)
-                    ApplyEffectToObject(DurationType.Instant, EffectVisualEffect(targetVisualEffect), target);
+                    VisualEffectPlayback.ApplyToObject(targetVisualEffect, target);
             }
 
             afterSuccessfulHit?.Invoke(target);
@@ -2878,8 +2953,11 @@ namespace SWLOR.Game.Server.Service
                 if (awardsCombatPoints)
                     CombatPoint.AddCombatPoint(activator, target, skillType, 1);
                 ApplyMissedHostileAbilityEnmity(activator, target);
+                trackedImpact?.RecordShot(target, false);
                 return 0;
             }
+
+            trackedImpact?.RecordShot(target, true);
 
             if (shouldResolveHit)
                 SendCombatImpactResultMessage(activator, target, trackedImpact?.Ability, 1, hitRate);
@@ -3559,15 +3637,15 @@ namespace SWLOR.Game.Server.Service
 
         private static int ApplyNPCAbilitySourceAttackModifiers(uint activator, SkillType skillType, int attack)
         {
-            var adjustment = Stat.GetStatAdjustment(activator, StatType.AttackPercentAdjustment);
-            if (skillType == SkillType.Force)
-            {
-                adjustment += Stat.GetStatAdjustment(activator, StatType.ForceAttackPercentAdjustment);
-            }
+            var adjustment = Stat.GetAttackPercentAdjustment(activator, skillType);
 
-            adjustment += GetHighFPAndStaminaAttackAdjustment(activator);
-            adjustment += Combat.GetNearbyStatusTargetAttackAdjustment(activator);
-            adjustment += Combat.GetLowHPAttackAdjustment(activator);
+            // These conditional bonuses are worded as Attack, so they skip Force attacks.
+            if (skillType != SkillType.Force)
+            {
+                adjustment += GetHighFPAndStaminaAttackAdjustment(activator);
+                adjustment += Combat.GetNearbyStatusTargetAttackAdjustment(activator);
+                adjustment += Combat.GetLowHPAttackAdjustment(activator);
+            }
 
             return Math.Max(1, ApplyPercentAdjustment(attack, adjustment));
         }
@@ -4057,6 +4135,14 @@ namespace SWLOR.Game.Server.Service
                     Summary.IsSingleTargetAbility = false;
                 }
             }
+
+            /// <summary>
+            /// Every hit roll this impact made, in order, with its result. Unlike the impacted targets, misses are kept
+            /// so a missed shot still visibly fires, and repeated rolls at one target (Double Shot) stay separate.
+            /// </summary>
+            public List<(uint Target, bool Hit)> ShotTargets { get; } = new();
+
+            public void RecordShot(uint target, bool hit) => ShotTargets.Add((target, hit));
 
             public void RecordCriticalHit()
             {

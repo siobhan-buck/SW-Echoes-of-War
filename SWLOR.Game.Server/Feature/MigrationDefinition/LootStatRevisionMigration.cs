@@ -18,7 +18,7 @@ namespace SWLOR.Game.Server.Feature.MigrationDefinition;
 /// property shifts by the blueprint difference, so crafted enhancements merged into it are kept.
 /// Revised blueprints carry the revision local, which also marks every migrated item. Droids are covered
 /// both as saved controller data and as summoned creatures, whose items are saved back onto the controller.
-/// The same item visit repairs legacy headgear slots before the unreleased migration is checkpointed, and release
+/// The same item visit repairs legacy headgear slots before the migration is checkpointed, and release
 /// migrations (which also update artwork) add the droid weapon skills (<see cref="DroidWeaponSkillMigration"/>).
 /// </summary>
 public static class LootStatRevisionMigration
@@ -229,17 +229,24 @@ public static class LootStatRevisionMigration
         // skin). Apply only each stat's difference there: removing every old stat first would clamp
         // current HP, FP and STM to a temporarily lower maximum.
         var wearer = GetWearer(item);
+        var hitPointsChanged = false;
         foreach (var change in changes)
         {
             var difference = ApplyChange(item, change);
             if (difference != 0 && GetIsObjectValid(wearer) && CountsOnWearer(change))
+            {
                 EquipmentStats.ApplyStatAmount(wearer, item, change.Type, PropertySubtype(change),
                     Math.Abs(difference), difference > 0);
+                hitPointsChanged |= change.Type == ItemPropertyType.HPBonus;
+            }
         }
         SetLocalInt(item, revisionVariable, revision);
 
         if (GetIsObjectValid(wearer))
             Stat.RefreshCombatReadinessEquipment(wearer);
+        // A droid's maximum HP is rebuilt from its worn gear; no equip event follows this change.
+        if (hitPointsChanged && Stat.IsNPCHitPointHolder(wearer))
+            Stat.RefreshNPCMaxHitPoints(wearer);
         return true;
     }
 

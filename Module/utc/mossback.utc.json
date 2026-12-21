@@ -2,7 +2,7 @@
   "__data_type": "UTC ",
   "Appearance_Type": {
     "type": "word",
-    "value": 3489
+    "value": 10291
   },
   "BodyBag": {
     "type": "byte",
@@ -669,6 +669,21 @@
         "Value": {
           "type": "cexostring",
           "value": "MUSIC_DISCS,1,1"
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "LOOT_TABLE_9"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 3
+        },
+        "Value": {
+          "type": "cexostring",
+          "value": "FNOTE_MOSSBACK,30,1"
         }
       }
     ]

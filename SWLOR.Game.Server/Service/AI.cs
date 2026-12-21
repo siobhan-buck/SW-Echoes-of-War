@@ -14,7 +14,7 @@ namespace SWLOR.Game.Server.Service
     public static class AI
     {
         private const float AggroRadius = 8.5f;
-        private const float ReturnHomeRadius = 15f;
+        public const float ReturnHomeRadius = 15f;
         private const float CombatLeashRadius = 45f;
         private const float LeashEvadeMovementRateFactor = 3.0f;
         private const int ProximityEnmityAmount = 1;
@@ -457,7 +457,7 @@ namespace SWLOR.Game.Server.Service
             else if(aiFlags.HasFlag(AIFlag.RandomWalk) &&
                 Random.D100(1) <= 40)
             {
-                AssignCommand(self, ActionRandomWalk);
+                AssignCommand(self, Walkmesh.ActionRandomWalkInBounds);
             }
         }
 
@@ -647,11 +647,12 @@ namespace SWLOR.Game.Server.Service
             NPCAI.ClearState(creature);
             ApplyLeashEvadeMovementRate(creature);
             ExecuteScript(ScriptName.OnCreatureLeashStarted, creature);
-            DelayCommand(0.2f, () =>
+            // Attack and damage hooks start leash evasion with no OBJECT_SELF; the module owns the re-assert.
+            AssignCommand(GetModule(), () => DelayCommand(0.2f, () =>
             {
                 if (IsLeashEvading(creature))
                     ApplyLeashEvadeMovementRate(creature);
-            });
+            }));
             ContinueLeashEvadeReturn(creature, homeLocation);
         }
 
@@ -866,6 +867,20 @@ namespace SWLOR.Game.Server.Service
                 "Stealth detection acquired normal proximity aggro: Observer={Observer} Target={Target}",
                 observer,
                 target);
+        }
+
+        /// <summary>
+        /// Runs the normal proximity-aggro path for every enemy within aggro range of a creature
+        /// that just became visible. Their aggro auras only check on entry, so enemies the creature
+        /// reached while hidden would otherwise ignore it until it left the aura and came back.
+        /// </summary>
+        public static void AcquireAggroFromNearbyEnemies(uint target)
+        {
+            foreach (var enemy in ObjectSnapshot.InShape(Shape.Sphere, AggroRadius, GetLocation(target), false, ObjectType.Creature))
+            {
+                if (!GetIsPC(enemy) && IsAIEnabled(enemy))
+                    TryAcquireAggro(enemy, target);
+            }
         }
 
         private static bool TryAcquireAggro(uint self, uint target)

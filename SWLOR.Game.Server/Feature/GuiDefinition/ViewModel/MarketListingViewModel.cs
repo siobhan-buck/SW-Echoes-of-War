@@ -5,6 +5,7 @@ using SWLOR.Game.Server.Service;
 using SWLOR.Game.Server.Service.DBService;
 using SWLOR.Game.Server.Service.GuiService;
 using SWLOR.Game.Server.Service.PlayerMarketService;
+using SWLOR.Game.Server.Service.SlicingService;
 using SWLOR.NWN.API.NWNX;
 using SWLOR.NWN.API.NWScript.Enum;
 
@@ -91,6 +92,14 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             return dbPlayer?.MarketListingLimit > 0 ? dbPlayer.MarketListingLimit : Entity.Player.DefaultMarketListingLimit;
         }
 
+        private DBQuery<MarketItem> GetListingsQuery(string playerId)
+        {
+            var market = PlayerMarket.GetMarketRegion(_regionType);
+            return new DBQuery<MarketItem>()
+                .AddFieldSearch(nameof(MarketItem.PlayerId), playerId, false)
+                .AddFieldSearch(nameof(MarketItem.MarketId), market.MarketId, false);
+        }
+
         private void LoadData()
         {
             var itemIconResrefs = new GuiBindingList<string>();
@@ -102,11 +111,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _itemIds.Clear();
             _itemPrices.Clear();
             var playerId = GetObjectUUID(Player);
-            var market = PlayerMarket.GetMarketRegion(_regionType);
-            var query = new DBQuery<MarketItem>()
-                .AddFieldSearch(nameof(MarketItem.PlayerId), playerId, false)
-                .AddFieldSearch(nameof(MarketItem.MarketId), market.MarketId, false)
-                .OrderBy(nameof(MarketItem.Name));
+            var query = GetListingsQuery(playerId).OrderBy(nameof(MarketItem.Name));
             var records = DB.Search(query);
             var count = 0;
 
@@ -192,7 +197,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             }
 
             if (GetItemCursedFlag(item) ||
-                GetPlotFlag(item))
+                GetPlotFlag(item) ||
+                GetLocalInt(item, PlayerMarket.NoMarketListingVariable) > 0)
             {
                 FloatingTextStringOnCreature("This item cannot be sold on the market.", Player, false);
                 return;
@@ -201,6 +207,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             if (Item.IsLegacyItem(item))
             {
                 FloatingTextStringOnCreature($"Legacy items cannot be sold on the market.", Player, false);
+                return;
+            }
+
+            if (SlicingSession.GetFailures(item) > 0)
+            {
+                FloatingTextStringOnCreature("A lockbox with a failed slicing attempt cannot be sold on the market.", Player, false);
                 return;
             }
 
@@ -243,6 +255,9 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void RemoveListing(int index)
         {
+            if (index < 0 || index >= _itemIds.Count)
+                return;
+
             ClosePriceWindow();
             var itemId = _itemIds[index];
 
@@ -250,8 +265,6 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             {
                 var dbListing = DB.Get<MarketItem>(itemId);
 
-                // The item was either bought or removed already.
-                // Remove it from the client's view, but don't take any action on the server.
                 if (dbListing != null)
                 {
                     var deserialized = ObjectPlugin.Deserialize(dbListing.Data);
@@ -265,18 +278,22 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 }
                 else
                 {
-                    FloatingTextStringOnCreature("Your listing for '' has been removed or sold already.", Player, false);
+                    FloatingTextStringOnCreature("This listing has already been removed or sold.", Player, false);
                 }
 
-                _itemIds.RemoveAt(index);
-                ItemIconResrefs.RemoveAt(index);
-                ItemNames.RemoveAt(index);
-                _itemPrices.RemoveAt(index);
-                ItemPriceNames.RemoveAt(index);
-                ItemListed.RemoveAt(index);
-                ListingCheckboxEnabled.RemoveAt(index);
+                var currentIndex = _itemIds.IndexOf(itemId);
+                if (currentIndex >= 0)
+                {
+                    _itemIds.RemoveAt(currentIndex);
+                    ItemIconResrefs.RemoveAt(currentIndex);
+                    ItemNames.RemoveAt(currentIndex);
+                    _itemPrices.RemoveAt(currentIndex);
+                    ItemPriceNames.RemoveAt(currentIndex);
+                    ItemListed.RemoveAt(currentIndex);
+                    ListingCheckboxEnabled.RemoveAt(currentIndex);
+                }
 
-                _itemCount--;
+                _itemCount = (int)DB.SearchCount(GetListingsQuery(GetObjectUUID(Player)));
                 UpdateItemCount();
             });
         }

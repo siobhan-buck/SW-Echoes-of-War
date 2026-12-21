@@ -612,8 +612,14 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         private void UpgradeAttribute(AbilityType ability, string abilityName)
         {
+            if (!IsPlayerMode || !GetIsObjectValid(_target))
+                return;
+
             var playerId = GetObjectUUID(_target);
             var dbPlayer = DB.Get<Player>(playerId);
+            if (dbPlayer == null)
+                return;
+
             var isRacial = dbPlayer.RacialStat == AbilityType.Invalid;
             var promptMessage = isRacial
                 ? "WARNING: You are about to spend your one-time racial stat bonus. Once spent, this action can only be undone with a stat rebuild. Are you SURE you want to upgrade this stat?"
@@ -621,14 +627,19 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
             ShowModal(promptMessage, () =>
             {
+                if (!GetIsObjectValid(_target) || GetObjectUUID(_target) != playerId)
+                    return;
+
                 if (GetResRef(GetArea(_target)) == "char_migration")
                 {
                     FloatingTextStringOnCreature($"Stats cannot be upgraded in this area.", _target, false);
                     return;
                 }
 
-                playerId = GetObjectUUID(_target);
                 dbPlayer = DB.Get<Player>(playerId);
+                if (dbPlayer == null)
+                    return;
+
                 isRacial = dbPlayer.RacialStat == AbilityType.Invalid;
                 var rawScore = CreaturePlugin.GetRawAbilityScore(_target, ability);
                 var purchasedScore = GetPurchasedAttributeScore(dbPlayer, ability);
@@ -1033,8 +1044,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             AddStat("Ability Accuracy", FormatPercent(Stat.GetStatAdjustment(_target, StatType.PhysicalAndForceAbilityHitChancePercentAdjustment)), "Direct percentage-point change to hit chance for weapon-skill and Force-skill ability hit checks only. Does not affect Mimicry abilities or the underlying Accuracy rating.");
             AddStat("Accuracy %", FormatPercent(Stat.GetStatAdjustment(_target, StatType.AccuracyPercentAdjustment)), "Percentage bonus or penalty applied to the underlying Accuracy rating for attacks and ability hit checks, including Force and Mimicry. It is not a direct percentage-point change to hit chance and is already included in the Main-hand Accuracy, Off-hand Accuracy, and Force Accuracy ratings shown on the Attributes tab.");
             AddStat("Evasion %", FormatPercent(Stat.GetStatAdjustment(_target, StatType.EvasionPercentAdjustment)), "Bonus or penalty applied to Evasion. Already included in the Evasion shown on the Attributes tab.");
-            AddStat("Attack %", FormatPercent(Stat.GetStatAdjustment(_target, StatType.AttackPercentAdjustment)), "General bonus or penalty applied to Attack, including Force Attack.");
-            AddStat("Force Attack %", FormatPercent(Stat.GetAttackPercentAdjustment(_target, SkillType.Force)), "Combined general and Force-specific Attack bonus or penalty. Already included in Force Attack on the Attributes tab.");
+            AddStat("Attack %", FormatPercent(Stat.GetStatAdjustment(_target, StatType.AttackPercentAdjustment)), "Bonus or penalty applied to weapon and other non-Force Attack. Does not affect Force Attack.");
+            AddStat("Force Attack %", FormatPercent(Stat.GetAttackPercentAdjustment(_target, SkillType.Force)), "Bonus or penalty applied to Force Attack. Does not affect weapon Attack. Already included in Force Attack on the Attributes tab.");
             var offhandWeapon = BeastMastery.IsPlayerBeast(_target) ? OBJECT_INVALID : GetOffhandAttackWeapon();
             AddStat("Critical Rate", FormatPercent(GetCriticalRate(combatProfile.Skill)), FormatOffHandTooltip(
                 "Increases the chance to score a critical hit. Actual chance varies by target Vitality.",

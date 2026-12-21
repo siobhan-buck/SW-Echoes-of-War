@@ -52,7 +52,7 @@ namespace SWLOR.CLI
             var source = new DirectoryInfo("../SWLOR.Game.Server/Docker");
             var target = new DirectoryInfo(DebugServerPath);
 
-            CopyAll(source, target, "swlor.env");
+            CopyAll(source, target, "swlor.env", "dump.rdb");
             EnsureEnvironmentSetting(
                 DebugServerEnvPath,
                 MaterialNameNullTweakVariable,
@@ -63,7 +63,7 @@ namespace SWLOR.CLI
         {
             var target = new DirectoryInfo(DotnetPath);
             Console.WriteLine($"Deploying server binaries: {source.FullName} -> {target.FullName}");
-            CopyAll(source, target, string.Empty);
+            CopyAll(source, target);
         }
 
         private void BuildHaks()
@@ -97,14 +97,14 @@ namespace SWLOR.CLI
             File.Copy(modulePath, ModulesPath + "/Star Wars EOW.mod", true);
         }
 
-        private static void CopyAll(DirectoryInfo source, DirectoryInfo target, string excludeFile)
+        private static void CopyAll(DirectoryInfo source, DirectoryInfo target, params string[] excludeFiles)
         {
             Directory.CreateDirectory(target.FullName);
             foreach (var fi in source.GetFiles())
             {
                 var targetPath = Path.Combine(target.FullName, fi.Name);
 
-                if (File.Exists(targetPath) && fi.Name == excludeFile)
+                if (File.Exists(targetPath) && excludeFiles.Contains(fi.Name))
                     continue;
 
                 fi.CopyTo(targetPath, true);
@@ -113,7 +113,7 @@ namespace SWLOR.CLI
             {
                 var nextTargetSubDir =
                     target.CreateSubdirectory(diSourceSubDir.Name);
-                CopyAll(diSourceSubDir, nextTargetSubDir, excludeFile);
+                CopyAll(diSourceSubDir, nextTargetSubDir, excludeFiles);
             }
         }
 

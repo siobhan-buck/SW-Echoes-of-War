@@ -88,8 +88,6 @@ namespace SWLOR.Game.Server.Feature.QuestDefinition
         private void HarvestingHerbs()
         {
             _builder.Create("harvest_herbs", "Harvesting Herbs")
-               .IsRepeatable()
-
                .AddState()
                .SetStateJournalText("Collect rare Dantooine Starwort herbs from the Crystal fields of Dantooine.")
                .AddCollectItemObjective("dant_starwort", 15)

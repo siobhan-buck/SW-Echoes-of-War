@@ -33,10 +33,34 @@ clipping checks and dependent robe/part-skin regeneration.
 - A body's own part model that borrows another model's texture must share that model's UV
   layout; a mesh laid out for a different texture renders white, black or scrambled patches.
   Replace such a variant by listing it in `RacialPartVariants.json`, which refits the donor.
+  Stock bodies draw the human part's texture, so a body left on the stock mesh after the human
+  part gets a new design shows this; `SWLOR_Haks/tools/RacialPartCoverage.py --check` (stock
+  art required, `TestRacialPartCoverage.py`) fails on any such part not in its known-gaps list.
+- Armor styles 0, 1 and 2 all display the wearer's own body part on every slot; the engine never
+  draws models 001 or 002 for them, whatever a preview picture shows. Those models appear only as
+  a creature's body part (armor 1 on body part 2 shows model 002). Players have no shoulder or belt
+  body part, so those slots show nothing at 1 or 2: the catalog omits both styles there, and
+  `ArmorPartAppearance` repairs saved armor to 0 when it is worn. Other slots show the bare body.
+- Styles 1 and 2 add no armor part on any body (human, elf, half-orc, dwarf and droid models), so per
+  Xisifer's rules every armor part list offers 0 ("None") for every playable species and gender, and
+  none offers 1 or 2 (`ArmorPartCoverageTests.EveryPlayableBodyOffersNoneOnEveryArmorPart`). Saved
+  armor and blueprints keep 1 and 2 and are not moved: SWLOR binds dyes to the material named by the armor part number, so moving them would recolor
+  the pelvis (cloth dye on the underwear), the female human chest and droid parts (metal dye on
+  chrome), and body part 2 on human necks, hands and feet. The editor accepts a saved 1 or 2 on these
+  slots (`ArmorAppearanceCatalog.AcceptsSavedStyle`) and shows it as "None", which shows the same body
+  part; the item keeps its value until the player picks a
+  part. Body-part lists (Appearance tab) still offer 1 and 2, so their names stay.
+- `RetiredWeaponParts` lists weapon parts removed from the haks because another part had the same
+  geometry and textures (greatsword middle 42, Disc Guard, and top 104, Saw Blade). The release's item
+  visit moves saved weapons, and the part the editor remembered as a weapon's own, to the part each
+  duplicated; blueprints use that part. Never offer the retired numbers again or reuse them for new art.
 - Every catalog part needs a `tintmap.2da` row so palette and exact RGB colors reach it.
   Stock parts are imported with their stock PLT and converted like hak parts; a part that
   only has fixed artwork gets an authored palette from
   `SWLOR_Haks/tools/GenerateAuthoredPartPalettes.py` before `--generate-preserving`.
+- Quarterstaff parts 62 (model 6, color 2; editor part 206) in every role are the Tusken Gaderffii,
+  used by the Tusken weapons and the Sandstorm Gaderffii loot. A weapon revamp must keep that look in
+  those slots rather than replace them with a copy of a generic part (`GaderffiiAppearanceTests`).
 - Check embedded item instances in creature equipment, stores, containers, and area
   JSON as well as standalone `Module/uti` blueprints. Update any generator or migration
   fallback that could recreate a prohibited appearance. Preserve stats and item identity.
@@ -57,4 +81,6 @@ not yet upgraded receive migration 23 at the next boot. Saved DM creatures recei
 correction within their existing artwork visit, retaining authored stats and equipment slots.
 Valid custom models and the reserved NPC prop remain untouched. Keep the appearance, type and
 stat corrections in one combined visit per release rather than adding another pass; a later
-stored-item correction goes into the next release's stored-item sweep (`Migrations.md`).
+stored-item correction goes into the next release's stored-item sweep (`Migrations.md`). The release after
+player migration 25 and server migration 30 gives owned Sandstorm Gaderffii staffs their look back in its
+enzyme and building-icon visit (`GaderffiiAppearanceMigration`).

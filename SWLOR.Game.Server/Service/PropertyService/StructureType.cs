@@ -1984,56 +1984,56 @@ namespace SWLOR.Game.Server.Service.PropertyService
         SpeakerStanding = 330,
 
         [Structure("Ashmark Field Cot",
-            "plc_cot",
+            "swc_cot_ash",
             "",
             true,
             1)]
         AshmarkFieldCot = 331,
 
         [Structure("Ashmark Signal Lamp",
-            "nwed_flrlntrn002",
+            "zep_firebowl001",
             "",
             true,
             1)]
         AshmarkSignalLamp = 332,
 
         [Structure("Ashmark Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_ash",
             "",
             true,
             1)]
         AshmarkTrophyStand = 333,
 
         [Structure("Ashmark Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_tableir",
             "",
             true,
             1)]
         AshmarkLowTable = 334,
 
         [Structure("Ashmark Wall Banner",
-            "swlor_0112",
+            "swp_banner0001",
             "",
             true,
             1)]
         AshmarkWallBanner = 335,
 
         [Structure("Ashmark Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_mtllkrs",
             "",
             true,
             1)]
         AshmarkSupplyLocker = 336,
 
         [Structure("Ashmark Floor Mat",
-            "zep_tatami002",
+            "zep_skin001",
             "",
             true,
             1)]
         AshmarkFloorMat = 337,
 
         [Structure("Ashmark Data Console",
-            "_mdrn_pl_conso34",
+            "_mdrn_pl_conso05",
             "",
             true,
             1)]
@@ -2047,63 +2047,63 @@ namespace SWLOR.Game.Server.Service.PropertyService
         AshmarkAltar = 339,
 
         [Structure("Ashmark Work Stool",
-            "frn_chair_swlr02",
+            "swc_stl_ash",
             "",
             true,
             1)]
         AshmarkWorkStool = 340,
 
         [Structure("Guttermark Field Cot",
-            "plc_cot",
+            "swc_cot_gutter",
             "",
             true,
             1)]
         GuttermarkFieldCot = 341,
 
         [Structure("Guttermark Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_lampd05",
             "",
             true,
             1)]
         GuttermarkSignalLamp = 342,
 
         [Structure("Guttermark Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_gutter",
             "",
             true,
             1)]
         GuttermarkTrophyStand = 343,
 
         [Structure("Guttermark Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_rustedt",
             "",
             true,
             1)]
         GuttermarkLowTable = 344,
 
         [Structure("Guttermark Wall Banner",
-            "swlor_0112",
+            "swc_ban_gutter",
             "",
             true,
             1)]
         GuttermarkWallBanner = 345,
 
         [Structure("Guttermark Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_mtllkgg",
             "",
             true,
             1)]
         GuttermarkSupplyLocker = 346,
 
         [Structure("Guttermark Floor Mat",
-            "zep_tatami002",
+            "zep_throwrug050",
             "",
             true,
             1)]
         GuttermarkFloorMat = 347,
 
         [Structure("Guttermark Data Console",
-            "_mdrn_pl_conso34",
+            "swlor_1119",
             "",
             true,
             1)]
@@ -2117,63 +2117,63 @@ namespace SWLOR.Game.Server.Service.PropertyService
         GuttermarkEasel = 349,
 
         [Structure("Guttermark Work Stool",
-            "frn_chair_swlr02",
+            "_mdrn_pl_stool05",
             "",
             true,
             1)]
         GuttermarkWorkStool = 350,
 
         [Structure("Trailmark Field Cot",
-            "plc_cot",
+            "_mdrn_pl_cotsimp",
             "",
             true,
             1)]
         TrailmarkFieldCot = 351,
 
         [Structure("Trailmark Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_lamp5",
             "",
             true,
             1)]
         TrailmarkSignalLamp = 352,
 
         [Structure("Trailmark Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_trail",
             "",
             true,
             1)]
         TrailmarkTrophyStand = 353,
 
         [Structure("Trailmark Low Table",
-            "_mdrn_pl_table19",
+            "zep_table012",
             "",
             true,
             1)]
         TrailmarkLowTable = 354,
 
         [Structure("Trailmark Wall Banner",
-            "swlor_0112",
+            "swc_ban_trail",
             "",
             true,
             1)]
         TrailmarkWallBanner = 355,
 
         [Structure("Trailmark Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_canten2",
             "",
             true,
             1)]
         TrailmarkSupplyLocker = 356,
 
         [Structure("Trailmark Floor Mat",
-            "zep_tatami002",
+            "wookiee_rug",
             "",
             true,
             1)]
         TrailmarkFloorMat = 357,
 
         [Structure("Trailmark Data Console",
-            "_mdrn_pl_conso34",
+            "swlor_1080",
             "",
             true,
             1)]
@@ -2187,343 +2187,343 @@ namespace SWLOR.Game.Server.Service.PropertyService
         TrailmarkWaystone = 359,
 
         [Structure("Trailmark Work Stool",
-            "frn_chair_swlr02",
+            "_mdrn_pl_stool04",
             "",
             true,
             1)]
         TrailmarkWorkStool = 360,
 
         [Structure("Stonewake Field Cot",
-            "plc_cot",
+            "swc_cot_stone",
             "",
             true,
             1)]
         StonewakeFieldCot = 361,
 
         [Structure("Stonewake Signal Lamp",
-            "nwed_flrlntrn002",
+            "zep_ostnlntrn002",
             "",
             true,
             1)]
         StonewakeSignalLamp = 362,
 
         [Structure("Stonewake Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_stone",
             "",
             true,
             1)]
         StonewakeTrophyStand = 363,
 
         [Structure("Stonewake Low Table",
-            "_mdrn_pl_table19",
+            "swp_table03",
             "",
             true,
             1)]
         StonewakeLowTable = 364,
 
         [Structure("Stonewake Wall Banner",
-            "swlor_0112",
+            "_mdrn_pl_bannr02",
             "",
             true,
             1)]
         StonewakeWallBanner = 365,
 
         [Structure("Stonewake Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_chest04",
             "",
             true,
             1)]
         StonewakeSupplyLocker = 366,
 
         [Structure("Stonewake Floor Mat",
-            "zep_tatami002",
+            "zep_throwrug058",
             "",
             true,
             1)]
         StonewakeFloorMat = 367,
 
         [Structure("Stonewake Data Console",
-            "_mdrn_pl_conso34",
+            "_mdrn_pl_conso32",
             "",
             true,
             1)]
         StonewakeDataConsole = 368,
 
         [Structure("Stonewake Stone Altar",
-            "x0_altar",
+            "zep_stones018",
             "",
             true,
             1)]
         StonewakeStoneAltar = 369,
 
         [Structure("Stonewake Work Stool",
-            "frn_chair_swlr02",
+            "_mdrn_pl_stool",
             "",
             true,
             1)]
         StonewakeWorkStool = 370,
 
         [Structure("Aegisline Field Cot",
-            "plc_cot",
+            "_mdrn_pl_bedsgrd",
             "",
             true,
             1)]
         AegislineFieldCot = 371,
 
         [Structure("Aegisline Signal Lamp",
-            "nwed_flrlntrn002",
+            "aswtor_130",
             "",
             true,
             1)]
         AegislineSignalLamp = 372,
 
         [Structure("Aegisline Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_aegis",
             "",
             true,
             1)]
         AegislineTrophyStand = 373,
 
         [Structure("Aegisline Low Table",
-            "_mdrn_pl_table19",
+            "swp_table04",
             "",
             true,
             1)]
         AegislineLowTable = 374,
 
         [Structure("Aegisline Wall Banner",
-            "swlor_0112",
+            "swd3_ban005",
             "",
             true,
             1)]
         AegislineWallBanner = 375,
 
         [Structure("Aegisline Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_conta48",
             "",
             true,
             1)]
         AegislineSupplyLocker = 376,
 
         [Structure("Aegisline Floor Mat",
-            "zep_tatami002",
+            "_mdrn_pl_matpurp",
             "",
             true,
             1)]
         AegislineFloorMat = 377,
 
         [Structure("Aegisline Data Console",
-            "_mdrn_pl_conso34",
+            "swd2_comp005",
             "",
             true,
             1)]
         AegislineDataConsole = 378,
 
         [Structure("Aegisline Sword Pedestal",
-            "x3_plc_pedsword",
+            "swc_ped_aegis",
             "",
             true,
             1)]
         AegislineSwordPedestal = 379,
 
         [Structure("Aegisline Work Stool",
-            "frn_chair_swlr02",
+            "swc_seat_steel",
             "",
             true,
             1)]
         AegislineWorkStool = 380,
 
         [Structure("Veilcarved Field Cot",
-            "plc_cot",
+            "swc_cot_veil",
             "",
             true,
             1)]
         VeilcarvedFieldCot = 381,
 
         [Structure("Veilcarved Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_brazier",
             "",
             true,
             1)]
         VeilcarvedSignalLamp = 382,
 
         [Structure("Veilcarved Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_veil",
             "",
             true,
             1)]
         VeilcarvedTrophyStand = 383,
 
         [Structure("Veilcarved Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_table07",
             "",
             true,
             1)]
         VeilcarvedLowTable = 384,
 
         [Structure("Veilcarved Wall Banner",
-            "swlor_0112",
+            "_mdrn_pl_bannr05",
             "",
             true,
             1)]
         VeilcarvedWallBanner = 385,
 
         [Structure("Veilcarved Supply Locker",
-            "_mdrn_pl_lockerm",
+            "daf_sw309",
             "",
             true,
             1)]
         VeilcarvedSupplyLocker = 386,
 
         [Structure("Veilcarved Floor Mat",
-            "zep_tatami002",
+            "zep_throwrug052",
             "",
             true,
             1)]
         VeilcarvedFloorMat = 387,
 
         [Structure("Veilcarved Data Console",
-            "_mdrn_pl_conso34",
+            "daf_sw315",
             "",
             true,
             1)]
         VeilcarvedDataConsole = 388,
 
         [Structure("Veilcarved Rune Pillar",
-            "x0_runepillar",
+            "_mdrn_pl_pillr13",
             "",
             true,
             1)]
         VeilcarvedRunePillar = 389,
 
         [Structure("Veilcarved Work Stool",
-            "frn_chair_swlr02",
+            "swc_stl_veil",
             "",
             true,
             1)]
         VeilcarvedWorkStool = 390,
 
         [Structure("Surgewake Field Cot",
-            "plc_cot",
+            "_mdrn_pl_bedmtl2",
             "",
             true,
             1)]
         SurgewakeFieldCot = 391,
 
         [Structure("Surgewake Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_lamp3",
             "",
             true,
             1)]
         SurgewakeSignalLamp = 392,
 
         [Structure("Surgewake Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_surge",
             "",
             true,
             1)]
         SurgewakeTrophyStand = 393,
 
         [Structure("Surgewake Low Table",
-            "_mdrn_pl_table19",
+            "swp_table01",
             "",
             true,
             1)]
         SurgewakeLowTable = 394,
 
         [Structure("Surgewake Wall Banner",
-            "swlor_0112",
+            "swc_ban_surge",
             "",
             true,
             1)]
         SurgewakeWallBanner = 395,
 
         [Structure("Surgewake Supply Locker",
-            "_mdrn_pl_lockerm",
+            "aswtor_134",
             "",
             true,
             1)]
         SurgewakeSupplyLocker = 396,
 
         [Structure("Surgewake Floor Mat",
-            "zep_tatami002",
+            "_mdrn_pl_carpt03",
             "",
             true,
             1)]
         SurgewakeFloorMat = 397,
 
         [Structure("Surgewake Data Console",
-            "_mdrn_pl_conso34",
+            "swd3_upter01",
             "",
             true,
             1)]
         SurgewakeDataConsole = 398,
 
         [Structure("Surgewake Holo Projector",
-            "_mdrn_pl_holobas",
+            "_mdrn_pl_holocon",
             "",
             true,
             1)]
         SurgewakeHoloProjector = 399,
 
         [Structure("Surgewake Work Stool",
-            "frn_chair_swlr02",
+            "swc_stl_surge",
             "",
             true,
             1)]
         SurgewakeWorkStool = 400,
 
         [Structure("Resonant Field Cot",
-            "plc_cot",
+            "swc_cot_reson",
             "",
             true,
             1)]
         ResonantFieldCot = 401,
 
         [Structure("Resonant Signal Lamp",
-            "nwed_flrlntrn002",
+            "zep_ostnlntrn004",
             "",
             true,
             1)]
         ResonantSignalLamp = 402,
 
         [Structure("Resonant Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_reson",
             "",
             true,
             1)]
         ResonantTrophyStand = 403,
 
         [Structure("Resonant Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_df_tblr",
             "",
             true,
             1)]
         ResonantLowTable = 404,
 
         [Structure("Resonant Wall Banner",
-            "swlor_0112",
+            "swc_ban_reson",
             "",
             true,
             1)]
         ResonantWallBanner = 405,
 
         [Structure("Resonant Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_rustdcr",
             "",
             true,
             1)]
         ResonantSupplyLocker = 406,
 
         [Structure("Resonant Floor Mat",
-            "zep_tatami002",
+            "zep_throwrug054",
             "",
             true,
             1)]
         ResonantFloorMat = 407,
 
         [Structure("Resonant Data Console",
-            "_mdrn_pl_conso34",
+            "_mdrn_pl_conso33",
             "",
             true,
             1)]
@@ -2537,63 +2537,63 @@ namespace SWLOR.Game.Server.Service.PropertyService
         ResonantCrystal = 409,
 
         [Structure("Resonant Work Stool",
-            "frn_chair_swlr02",
+            "zep_logsit001",
             "",
             true,
             1)]
         ResonantWorkStool = 410,
 
         [Structure("Fieldline Field Cot",
-            "plc_cot",
+            "_mdrn_pl_bedenli",
             "",
             true,
             1)]
         FieldlineFieldCot = 411,
 
         [Structure("Fieldline Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_lghtpl1",
             "",
             true,
             1)]
         FieldlineSignalLamp = 412,
 
         [Structure("Fieldline Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_field",
             "",
             true,
             1)]
         FieldlineTrophyStand = 413,
 
         [Structure("Fieldline Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_table08",
             "",
             true,
             1)]
         FieldlineLowTable = 414,
 
         [Structure("Fieldline Wall Banner",
-            "swlor_0112",
+            "swd3_ban006",
             "",
             true,
             1)]
         FieldlineWallBanner = 415,
 
         [Structure("Fieldline Supply Locker",
-            "_mdrn_pl_lockerm",
+            "_mdrn_pl_mtllkcr",
             "",
             true,
             1)]
         FieldlineSupplyLocker = 416,
 
         [Structure("Fieldline Floor Mat",
-            "zep_tatami002",
+            "_mdrn_pl_carpt04",
             "",
             true,
             1)]
         FieldlineFloorMat = 417,
 
         [Structure("Fieldline Data Console",
-            "_mdrn_pl_conso34",
+            "_mdrn_pl_conso07",
             "",
             true,
             1)]
@@ -2607,77 +2607,77 @@ namespace SWLOR.Game.Server.Service.PropertyService
         FieldlineDisplayCase = 419,
 
         [Structure("Fieldline Work Stool",
-            "frn_chair_swlr02",
+            "swc_stl_field",
             "",
             true,
             1)]
         FieldlineWorkStool = 420,
 
         [Structure("Commandline Field Cot",
-            "plc_cot",
+            "swlor_0622",
             "",
             true,
             1)]
         CommandlineFieldCot = 421,
 
         [Structure("Commandline Signal Lamp",
-            "nwed_flrlntrn002",
+            "_mdrn_pl_lampd08",
             "",
             true,
             1)]
         CommandlineSignalLamp = 422,
 
         [Structure("Commandline Trophy Stand",
-            "plc_pedestal",
+            "swc_tro_cmd",
             "",
             true,
             1)]
         CommandlineTrophyStand = 423,
 
         [Structure("Commandline Low Table",
-            "_mdrn_pl_table19",
+            "_mdrn_pl_table05",
             "",
             true,
             1)]
         CommandlineLowTable = 424,
 
         [Structure("Commandline Wall Banner",
-            "swlor_0112",
+            "swlor_1846",
             "",
             true,
             1)]
         CommandlineWallBanner = 425,
 
         [Structure("Commandline Supply Locker",
-            "_mdrn_pl_lockerm",
+            "swd_ward01",
             "",
             true,
             1)]
         CommandlineSupplyLocker = 426,
 
         [Structure("Commandline Floor Mat",
-            "zep_tatami002",
+            "_mdrn_pl_carpt02",
             "",
             true,
             1)]
         CommandlineFloorMat = 427,
 
         [Structure("Commandline Data Console",
-            "_mdrn_pl_conso34",
+            "swd3_comp009",
             "",
             true,
             1)]
         CommandlineDataConsole = 428,
 
         [Structure("Commandline Bust",
-            "_mdrn_pl_bust",
+            "swc_bust_cmd",
             "",
             true,
             1)]
         CommandlineBust = 429,
 
         [Structure("Commandline Work Stool",
-            "frn_chair_swlr02",
+            "swc_stl_cmd",
             "",
             true,
             1)]
@@ -2724,6 +2724,189 @@ namespace SWLOR.Game.Server.Service.PropertyService
             true,
             0)]
         EspionageWorkbench = 436,
+
+        [Structure("Bed, Bunk (Cream)", "daf_sw378", "", true, 1)]
+        SwtorBedBunkCream = 437,
+
+        [Structure("Bed, Bunk, Open Frame", "daf_sw367", "", true, 1)]
+        SwtorBedBunkOpenFrame = 438,
+
+        [Structure("Bed, Ship Bunk (Dark)", "daf_sw374", "", true, 1)]
+        SwtorBedShipBunkDark = 439,
+
+        [Structure("Bed, Ship Bunk (Light)", "daf_sw375", "", true, 1)]
+        SwtorBedShipBunkLight = 440,
+
+        [Structure("Bed, Single (Cream)", "daf_sw379", "", true, 1)]
+        SwtorBedSingleCream = 441,
+
+        [Structure("Bed, Double (Navy)", "daf_sw371", "", true, 1)]
+        SwtorBedDoubleNavy = 442,
+
+        [Structure("Bed, Double, Bronze Frame", "daf_sw370", "", true, 1)]
+        SwtorBedDoubleBronzeFrame = 443,
+
+        [Structure("Bed, Double (Orange)", "daf_sw372", "", true, 1)]
+        SwtorBedDoubleOrange = 444,
+
+        [Structure("Bed, Double (Purple)", "daf_sw369", "", true, 1)]
+        SwtorBedDoublePurple = 445,
+
+        [Structure("Bed, Double (Grey Stripe)", "daf_sw377", "", true, 1)]
+        SwtorBedDoubleGreyStripe = 446,
+
+        [Structure("Bed, Jedi Stone", "daf_sw366", "", true, 1)]
+        SwtorBedJediStone = 447,
+
+        [Structure("Bed, Mandalorian (Olive)", "daf_sw368", "", true, 1)]
+        SwtorBedMandalorianOlive = 448,
+
+        [Structure("Bed, Four-Poster (Blue Metal)", "daf_sw380", "", true, 1)]
+        SwtorBedFourPosterBlueMetal = 449,
+
+        [Structure("Bed, Wooden Frame (Teal)", "daf_sw373", "", true, 1)]
+        SwtorBedWoodenFrameTeal = 450,
+
+        [Structure("Bench, Angled (Tan)", "swd_bench01", "", true, 1)]
+        SwtorBenchAngledTan = 483,
+
+        [Structure("Bench, Segmented (Dark Grey)", "swd3_bench02", "", true, 1)]
+        SwtorBenchSegmentedDarkGrey = 484,
+
+        [Structure("Bench, Segmented (Blue Grey)", "swd3_bench003", "", true, 1)]
+        SwtorBenchSegmentedBlueGrey = 485,
+
+        [Structure("Chair, Leather, Rounded Back", "aswtor_139", "", true, 1)]
+        SwtorChairLeatherRoundedBack = 506,
+
+        [Structure("Chair, Leather, Straight Back", "aswtor_140", "", true, 1)]
+        SwtorChairLeatherStraightBack = 507,
+
+        [Structure("Chair, Plasteel (Republic)", "aswtor_137", "", true, 1)]
+        SwtorChairPlasteelRepublic = 508,
+
+        [Structure("Chair, Plasteel Cantilever (Tan)", "aswtor_138", "", true, 1)]
+        SwtorChairPlasteelCantileverTan = 509,
+
+        [Structure("Chair, Ring Back (Olive)", "swd_chair001", "", true, 1)]
+        SwtorChairRingBackOlive = 510,
+
+        [Structure("Chair, Shell (Rose)", "swd_chair002", "", true, 1)]
+        SwtorChairShellRose = 511,
+
+        [Structure("Couch, Steel Frame (Black)", "aswtor_125", "", true, 1)]
+        SwtorCouchSteelFrameBlack = 544,
+
+        [Structure("Crate, Reinforced (Yellow Trim)", "daf_sw320", "", true, 1)]
+        SwtorCrateReinforcedYellowTrim = 546,
+
+        [Structure("Bookshelf, Jedi Archive (Red)", "swd2_jedl001", "", true, 1)]
+        SwtorBookshelfJediArchiveRed = 653,
+
+        [Structure("Bookshelf, Jedi Archive (Green)", "swd2_jedl002", "", true, 1)]
+        SwtorBookshelfJediArchiveGreen = 654,
+
+        [Structure("Jukebox, Twin Horn (Red)", "swd3_jukeb01", "", true, 1)]
+        SwtorJukeboxTwinHornRed = 659,
+
+        [Structure("Jukebox, Twin Horn (Blue)", "swd3_jukeb002", "", true, 1)]
+        SwtorJukeboxTwinHornBlue = 660,
+
+        [Structure("Jukebox, Arched (Silver)", "swd3_jukeb003", "", true, 1)]
+        SwtorJukeboxArchedSilver = 661,
+
+        [Structure("Jukebox, Arched (Blue and Gold)", "swd3_jukeb004", "", true, 1)]
+        SwtorJukeboxArchedBlueGold = 662,
+
+        [Structure("Jukebox, Arched (Silver and Green)", "swd3_jukeb005", "", true, 1)]
+        SwtorJukeboxArchedSilverGreen = 663,
+
+        [Structure("Lamp, Angled Desk", "swd_lamp01", "", true, 1)]
+        SwtorLampAngledDesk = 673,
+
+        [Structure("Locker, Metal (Green)", "aswtor_126", "", true, 1)]
+        SwtorLockerMetalGreen = 675,
+
+        [Structure("Locker, Metal (Grey)", "aswtor_128", "", true, 1)]
+        SwtorLockerMetalGrey = 676,
+
+        [Structure("Locker, Metal (Orange)", "aswtor_127", "", true, 1)]
+        SwtorLockerMetalOrange = 677,
+
+        [Structure("Poster, Sandwich Ad (Brown)", "swd_postr01", "", true, 1)]
+        SwtorPosterSandwichAdBrown = 761,
+
+        [Structure("Poster, Sandwich Ad (Purple)", "swd_postr02", "", true, 1)]
+        SwtorPosterSandwichAdPurple = 762,
+
+        [Structure("Rug, Octagonal (Blue)", "aswtor_161", "", true, 1)]
+        SwtorRugOctagonalBlue = 781,
+
+        [Structure("Rug, Ornate Border (Red)", "swd_rug01", "", true, 1)]
+        SwtorRugOrnateBorderRed = 789,
+
+        [Structure("Rug, Floral Border (Teal)", "swd_rug02", "", true, 1)]
+        SwtorRugFloralBorderTeal = 790,
+
+        [Structure("Rug, Angular Stripe (Red)", "swd_rug03", "", true, 1)]
+        SwtorRugAngularStripeRed = 791,
+
+        [Structure("Rug, Angular Stripe (Blue)", "swd_rug04", "", true, 1)]
+        SwtorRugAngularStripeBlue = 792,
+
+        [Structure("Rug, Gold Filigree", "swd_rug05", "", true, 1)]
+        SwtorRugGoldFiligree = 793,
+
+        [Structure("Safe, Compact Metal", "swd_sbox01", "", true, 1)]
+        SwtorSafeCompactMetal = 795,
+
+        [Structure("Couch, Curved (Red)", "swd_sofa01", "", true, 1)]
+        SwtorCouchCurvedRed = 816,
+
+        [Structure("Couch, Sectional (Blue)", "swd2_sofa002", "", true, 1)]
+        SwtorCouchSectionalBlue = 817,
+
+        [Structure("Couch, Long (Red and Cream)", "swd2_sofa003", "", true, 1)]
+        SwtorCouchLongRedCream = 818,
+
+        [Structure("Table, Cantina (Large)", "aswtor_148", "", true, 1)]
+        SwtorTableCantinaLarge = 826,
+
+        [Structure("Table, Cantina Set (Four Seats)", "aswtor_147", "", true, 1)]
+        SwtorTableCantinaSetFourSeats = 827,
+
+        [Structure("Table, Cantina (Small)", "aswtor_151", "", true, 1)]
+        SwtorTableCantinaSmall = 828,
+
+        [Structure("Table, Cantina Set (Two Seats)", "aswtor_150", "", true, 1)]
+        SwtorTableCantinaSetTwoSeats = 829,
+
+        [Structure("Table, Illuminated, Round", "swd_table01", "", true, 1)]
+        SwtorTableIlluminatedRound = 837,
+
+        [Structure("Table, Illuminated, Stools (With Drinks)", "swd_table02", "", true, 1)]
+        SwtorTableIlluminatedStoolsWithDrinks = 838,
+
+        [Structure("Table, Illuminated, Stools", "swd_table03", "", true, 1)]
+        SwtorTableIlluminatedStools = 839,
+
+        [Structure("Table, Rectangular (With Drinks)", "swd_table05", "", true, 1)]
+        SwtorTableRectangularWithDrinks = 840,
+
+        [Structure("Trash Can, Round (Teal Lights)", "swd_trash01", "", true, 1)]
+        SwtorTrashCanRoundTealLights = 862,
+
+        [Structure("Trash Can, Metal (Chute)", "aswtor_049", "", true, 1)]
+        SwtorTrashCanMetalChute = 863,
+
+        [Structure("Cabinet, Display (Narrow)", "swd_ward02", "", true, 1)]
+        SwtorCabinetDisplayNarrow = 934,
+
+        [Structure("Cabinet, Display (Wide)", "swd_ward03", "", true, 1)]
+        SwtorCabinetDisplayWide = 935,
+
+        [Structure("Cabinet, Display (Stocked)", "swd_ward04", "", true, 1)]
+        SwtorCabinetDisplayStocked = 936,
 
         // Buildings start here (5000+)
         [Structure("City Hall - Style 1",

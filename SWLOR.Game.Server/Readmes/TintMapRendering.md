@@ -68,9 +68,10 @@ Mantle's invisible Cloth 2 preset 61. The shared material uses the opaque pass:
 `fs_cloaktint` discards palette alpha below 0.5 and keeps the remaining pixels
 opaque, independently of the wearer's material fade. This matches the repository's
 punch-through cutoff; fractional palette alpha does not request blended rendering.
-These cloaks must not acquire metal reflection from alpha. Exact RGB tints retain
-neutral-reference palette coverage for every layer on cutout cloaks; reflective
-cloaks keep nonmetal RGB opaque and use reference alpha only for metal reflection.
+These cloaks must not acquire metal reflection from alpha. Exact RGB tints take
+their nearest swatch's shading (see "Preserve exact custom RGB") but keep each
+layer's first palette row as coverage for every layer on cutout cloaks; reflective
+cloaks keep nonmetal RGB opaque and use that row's alpha only for metal reflection.
 The cloak shader enables `FORCE_ALLOW_DISCARD` before `inc_standard`: the opaque
 white placeholder otherwise lets NWN suppress the cutout even when palette alpha
 is zero. The GPU regression checks composited pixels around the cutoff with
@@ -79,7 +80,11 @@ blending enabled and disabled, in both native `NO_DISCARD` modes.
 Authored MTRs can inherit a same-name DDS/TGA without declaring `texture0`.
 `TintMapMaterialSources.json` records that input as `implicitTexture0`.
 Helmet 101 and both human neck 12 textures have obsolete PLT atlases that differ
-from their authored diffuse artwork.
+from their authored diffuse artwork. Every playable family's neck 12 (human, elf,
+half-orc and dwarf bodies) shares one skinned respirator mesh whose UVs fit that
+artwork, so its bitmap names `pmh0_neck012`/`pfh0_neck012` and it binds the authored
+material; the male export's `pmh0_neck012.001` bitmap once left it on the unrelated
+torso-skin atlas. `TestTintMaterialProfiles` guards each model's respirator mesh.
 `GenerateAuthoredDiffuseTintMaps.py` registers a uniform channel selector while
 retaining the full-resolution diffuse and normal/specular textures. Cloth 1
 controls helmet 101; Skin controls the necks' authored surfaces. Female left shin
@@ -146,22 +151,102 @@ selection, which could overwrite a newer edit or miss a replacement head/robe.
 
 `TintMapShaderColor.Encode` carries all 24 RGB bits through the existing scalar
 row parameter. Atlas coordinates occupy [0,1). Custom values occupy [1,4),
-using the two float exponent ranges' 2^24 distinct values. All three shaders
-decode this value before lighting. They multiply RGB by a neutral reference
-row's luminance curve, normalized at shade128, preserving shading without
-importing a preset's hue. Metal1 and Metal2 retain that neutral metal row's
-shade-dependent environment coverage: PLT-only armor relies on this alpha for
-its reflection and specularity. Other RGB layers stay opaque. Authored normal,
-specular and roughness maps still pass through standard material lighting.
-The Toolset viewport uses the same RGB shading and metal coverage. Preset
-lookup and authored colors are unchanged.
+using the two float exponent ranges' 2^24 distinct values. Every tint shader
+(`fs_plt_tinter`, `_nm`, `fs_plt_hair_nm`, `fs_cloaktint`, `fs_hav_*`) decodes
+this value before lighting.
+
+Exact RGB is shaded with the row of its nearest palette swatch: the shade-128
+midtone the editor shows (`TintMapPaletteColors`), with the row's environment
+coverage. The swatch lends two things. Its contrast (the row's luminance over
+the midtone's) scales the color's own luminance. Its change of hue and
+saturation from shade to shade is applied relative to the color's own chroma:
+the row's chroma at that shade over its midtone chroma, times the color's
+chroma, with chroma taken as a complex number in the plane orthogonal to the
+luminance weights. A color equal to a swatch therefore renders exactly like
+that palette color, reflection included, on every layer, while a neutral color
+stays neutral on a colored swatch's row. A nearly neutral swatch has no
+reliable hue, so its ratio fades to plain scaling below about 8 levels of
+midtone chroma, and the rest of its row is added back only for colors within
+16 levels of it. Reflection coverage fades from the swatch row's to the
+layer's first palette row's over 8 levels from the swatch: the metal palette
+mixes shiny rows (coverage 0.5) and painted rows (0.8), and taking the nearest
+swatch's coverage outright made neighbouring dark metal colors flip between
+very dark and grey or silver as the nearest swatch changed (bug report
+2026-11-20 follow-up). `SWLOR_Haks/tools/TintRgbShading.py` is the reference
+the tests check every shader against.
+
+Do not offset the swatch row by the color's difference from its midtone, as
+the 2026-11-17 release did: a dark neutral color far from any neutral swatch
+then takes a colored row's hue. Graphite 20,20,24 picked olive cloth row 167
+and went green in shadow and blue-white in highlights (bug report
+2026-11-20). A swatch darker than two levels lends the layer's first palette
+row's shading and coverage instead of its own. The black rows have no shading
+and differ only in reflection, which a custom color cannot choose: cloth
+black resolved to the half-reflective row 57 (the lowest black ID), so hoods
+dyed 0,0,0 or 2,2,2 rendered a flat grey sheen. Skin row 31 rises from a
+1-level midtone to white and turned near-black skin white. Do not go back to
+one reference row for all colors either: palette rows fall to black at very
+different rates, and row zero (a light blond for hair) left dark RGB hair two
+to four times brighter and flatter than the same palette color on head 053's
+low-shade hair (bug "Hair Color Palette", 2026-11).
+
+Custom colors never take the rust swatch, color 175 of every palette (midtone
+114,97,32). Its row interleaves two ramps, so its shade alternates at every
+step and the PLT's smooth shading turns into a rusted texture. Olive-brown
+picker colors (about 0.1% of the RGB cube) chose it as their nearest swatch
+and rendered rusted (bug report 2026-12). The lookup leaves it out
+(`PALETTE_TEXTURED_COLORS` in `GenerateTintMapAssets.py`), and
+`TintMapPaletteColors.GetClosestColorId` skips `TexturedColorId`, which keeps
+the Toolset previews and the robes' nearest-preset projection in step. A
+color at its midtone takes the next nearest smooth swatch. The swatch stays a
+preset with its texture. `TestPaletteSwatchLookup` and `TintRgbShadingTests`
+fail if another palette row turns textured; exclude it in both places.
+
+Atlas rows 1536-2047 hold the swatch lookup the shaders read: four groups
+(skin; hair; metal, shared by Metal1/Metal2; cloth, shared by leather and
+tattoo) of 128 rows, one texel per 32-level RGB cell, listing up to three
+candidate color IDs in red, green and blue. A candidate is every swatch whose
+midtone falls in the cell plus the swatches nearest the cell centre; the
+shader keeps the nearest candidate, the earlier on a tie. Equal midtones keep
+the lowest color ID, like `GetClosestColorId`, so the fully reflective black
+row 61 is never chosen; neither is the rust row 175. About 0.2% of other colors get a swatch a few levels
+farther than the true nearest. `GenerateTintMapAssets.py
+--refresh-palette-lookup` rewrites these rows; the asset audit rejects stale
+rows, nonempty rows 1232-1535, and shared palette blocks that diverge. Rows
+0-1231 stay the native palettes.
+
+Cloaks keep their coverage rule: cutout cloaks use each layer's first palette
+row as coverage, and reflective cloaks use it only for metal, so a custom
+color can neither cut a cloak away nor make its cloth reflective. Helmet 101's
+authored-diffuse mode keeps its luminance-only RGB and first-row metal
+coverage. Authored normal, specular and roughness maps still pass through
+standard material lighting. Preset lookup and authored colors are unchanged.
+
+The Toolset's CPU previews (`TintMapTextureRenderer`) shade RGB with
+`TintRgbShading`, a port of `TintRgbShading.py` that `TintRgbShadingTests`
+checks against the reference, including every swatch sent as RGB and the
+reported black and dark neutral dyes. Its area viewport (NWN.Toolset
+`AreaViewportControl`, package 0.1.0-preview.6) still shades RGB with the
+2026-11-17 offset formula in the package's shader and does not yet apply the
+chroma-relative shading or the dark-swatch rule, so near-black and dark neutral
+custom colors look different there than in the game until the package changes.
+It takes the swatch row the host passes as `PaletteRow`;
+`SwlorAreaViewportMaterialProvider` passes `GetClosestColorId`'s exact nearest
+swatch, so the 0.2% of colors the atlas lookup resolves to a farther swatch can
+differ slightly from the game in both Toolset paths. The cloak material sets
+`CustomColorsUseLayerCoverage`, which keeps the reflective cloak coverage rule;
+the viewport does not model cutout cloaks.
 
 Run `TestTintRgb.py --game-data <NWN data directory>` for GPU RGB and metal
 material checks. `TestTintShaderMaterials.py` validates native engine shader/MTR
-and preset parity, including the RGB metal coverage curve at every shade.
+and preset parity, including every swatch sent as exact RGB against its
+installed palette row at every shade and layer. `TestPaletteSwatchLookup.py`
+checks the lookup rows and the shading reference without a GPU, including the
+reported black and dark neutral dyes.
 `python -B -m unittest discover -s tools/tests -p test_toolset_tint_shader.py`
 draws the Toolset's production desktop and ES shader pairs on Windows, checking
-RGB/preset coverage and lit metal reflection without normal or specular maps.
+swatch-row RGB shading and coverage, every fifth swatch sent as RGB against its
+palette row, and lit metal reflection without normal or specular maps.
 `TintMapShaderColorTests` exhaustively checks every RGB byte combination;
 the native AppearanceEditor tests cover scalar storage, drafts, reopening,
 inheritance and preset reset. Shader changes require rebuilding sw_shader.hak
@@ -263,7 +348,19 @@ the generator does not cover.
 The native helmet slot scales the helmet by appearance.2da `HELMET_SCALE_M/F`; a head
 does not. While projected, `HelmetModelRenderer` sets the creature-head visual transform
 to the creature's own head size times that helmet scale, and restores the head size
-when the helmet hides or is removed. The captured head size is runtime state. All head
+when the helmet hides or is removed. The head transform is saved with the creature (character
+files, the DM Creature Manager, `CopyObject`), so the captured head size is kept beside it in the
+creature's `HELMET_RENDER_BASE_HEAD_SCALE` local while projected; without it every saved spawn read
+the projected head as its own size and multiplied the helmet scale in again, until DM creatures had
+huge (scale above 1) or tiny (below 1) heads. A creature saved before that local existed is
+recognized by its helmet's `HELMET_RENDER_HEAD_HIDDEN` marker, and
+`HelmetModelRenderer.RecoverSavedHeadScale` removes one helmet scale, then more only while the head is
+outside the editor's head-size range, so a chosen size that is itself a power of the helmet scale is
+never lost. Recovery runs only in the state such a save leaves (marker on the worn helmet, no stored
+base): show/hide choices and unequips recover before they clear the marker, restoring the head clears
+the marker in the same step, an authoritative head size (player data at login, the editor,
+`/headscale`) set in that state becomes the base, and equipping a helmet drops a marker it carried
+from another wearer. All head
 size reads and writes (appearance editor, `/headscale`, login, space exit) go through
 `HelmetModelRenderer.GetHeadScale`/`SetHeadScale` so the saved head size never includes
 the helmet scale.
@@ -348,6 +445,11 @@ After changing the robe or cloak catalog, run
 `python -B SWLOR_Haks/tools/GenerateRobeCloakModels.py --game-data <installed-game-data-directory>`.
 It writes MDLs in place of its existing redirects, so then run
 `ModelLodAssets.py --apply --game-data` and `CloakTintAssets.py --game-data` in that order.
+The manifest records each HAK cloak source's digest and the compiler. `--check` fails
+when a source changes or, for sources still stored as ASCII (the female Cathar
+`pfo0_cloak_001` to `007`), when CleanModels changes, because the generator compiles
+those on every run. Before this guard the Cathar robe cloaks kept their pre-CleanModels
+compile from October 11 until November 2026.
 The build rejects a cloak source recorded as unavailable once a HAK provides it.
 Commit `tools/RobeCloakModels.json`, canonical cloak MDLs and their phenotype-specific
 `.lod` redirects in `SWLOR_Haks/sw_pt_cloak`. They share the exact geometry, materials,
@@ -372,6 +474,11 @@ checked-in redirects again. Overrides of base-game model names stay MDLs and are
 listed as `native_overrides`: an MDL-first lookup would otherwise load the stock model.
 The check fails if one of those MDLs is deleted, or if a redirect's name or target
 is defined by more than one HAK, since HAK priority could then load an unvalidated model.
+`--apply` rebuilds the list from the game data, so it goes stale when models that
+replace base-game ones are added without rerunning it: by November 2026 it lacked
+3,675 of them. `ModelLodAssets.py --check --game-data "<NWN>/data"` also fails until the
+list names exactly the HAK models that share a base-game name. `BuildHaks.cmd` runs the
+check without game data, so run it with game data after adding or removing such models.
 This is an authoring operation. Normal builds validate the checked-in LOD assets
 and package them with `nwn_erf --add-restypes lod:2078`; they never generate MDLs.
 `CheckPackedLods.py` then fails the build if a packer without that option dropped
@@ -480,6 +587,13 @@ The generator writes `model_builds` records only after validation succeeds. Reus
 requires exact generated source, compiler, immediate compiled parent, validation
 code, original inverse-bind source, canonical body, and owned output hashes. An
 edited source, output, compiler, or validator invalidates the corresponding proof.
+For a wearer root, the parent is its bank's skeleton and part IDs without the clips,
+since the compiler copies no clips into the root. An animation release that keeps
+the bank skeleton therefore reuses every root and rebuilds only the banks; the
+whole-chain pose checks below still evaluate every root against the new clips.
+The exception is a bank that gets a new name because something else still inherits
+from it (see below): each active root then names the new bank, so it recompiles, and
+those changed roots must ship with the banks.
 Whole-chain body-pose checks still run during generation even when models are reused.
 Staging `compilations.json` records compilation-only checkpoints for interrupted
 builds. They require matching source, compiler, parent, original binding data,
@@ -491,6 +605,26 @@ must preserve the full ordered animation inventory and common geometry. This
 avoids the legacy exporter's poor performance on very large unsplit banks.
 Each shared bridge source is generated once, then its model-name token is replaced
 for the allocated resource; controller curves are not regenerated a second time.
+
+Each body keeps one bank name across animation changes. When a family's clips change
+(a new or revised body animation), the generator rewrites its installed bank under the
+same name, provided every model that inherits from the bank is a wearer it rebuilds in
+the same run. Those wearers then compile to the same bytes unless the bank's part IDs
+changed, so an animation release ships only the changed banks, and the neck and shoulder
+manifests that record root hashes stay current. The bank may gain or lose tail parts;
+the generator deletes tails the head no longer chains to. If anything else still
+inherits from the bank (a retired phenotype's root, or the unselected wearers of a
+`--model` build), the family gets a new name and the old bank stays unchanged for those
+models until `PruneRobeAnimationBridges.py` removes it. Retired names are never reassigned.
+A family whose older bank is pinned that way can have several banks installed. The
+generator then revises the one installed bank that nothing outside the build inherits
+from, and allocates a new name only when none, or more than one, is free.
+`--update-animation` is the exception: it revises a named clip in the installed bank
+without that check, so every model inheriting from the bank gets the revision, retired
+wearers included.
+The report's `banks_revised_in_place` and `stale_banks` list what happened to changed
+families. `banks_revised_in_place` omits banks revised by `--update-animation`; the
+build log's `Verified in-place motion revision` lines name those.
 The September 2026 corpus measured 4.3 seconds for an unchanged `--apply`, compared
 with approximately 121 minutes for the preceding full rebuild. This is a no-op
 measurement, not a changed-build benchmark. All 3,256 compiled outputs remained
@@ -760,6 +894,12 @@ available clips and are explicitly recorded; they never retain the old unsafe
 robe-as-body inheritance path. Regeneration retains validated roots, empty
 attachments and animation parents for retired phenotypes so saved creatures
 keep their complete dependency chain. Retired bridge names remain reserved.
+A body whose base root (`p<gender><race>0`) exists in neither the HAKs nor the base
+game cannot be worn, so regeneration deletes that body's generated roots,
+attachments and banks. It verifies every one of them, and every dropped tail bank,
+before deleting any file. A robe registered only on such a body takes no phenotype.
+The unused `b` race letter was
+removed this way in November 2026: no `appearance.2da` row used it.
 Bridge identities include the generated hierarchy, bind transforms and animation
 controllers, so removing one member of a shared family cannot overwrite tracks
 still used by a retained root. Legacy names are reused only after their compiled
@@ -933,29 +1073,106 @@ engine's complete include tree for each supported shader quality. A material
 test adapter that declares extra uniforms cannot validate this contract; keep
 its numerical lighting checks separate from the production compilation checks.
 
-## Declare and enforce single-level packed textures
+## Store a full mip chain in every packed mask
 
-Each generated ATI2/BC5 DDS stores only its base level. Set
-`DDSD_MIPMAPCOUNT` and `dwMipMapCount = 1`, and ship a same-resref TXI containing
-`mipmap 0` alongside every DDS in `sw_tint0`, `sw_tint1`, and `sw_tint2`.
-The TXI is required: the installed 89.8193.37-17 client's compressed upload
-loop derives further levels from the texture dimensions when mipmaps are
-enabled, regardless of the DDS mip count. Merely fixing the header is
-insufficient. The mask's green channel contains categorical layer IDs, so
-filtered mipmap generation is inappropriate for this texture.
+Each generated ATI2/BC5 DDS in `sw_tint0`, `sw_tint1`, and `sw_tint2` stores
+every mip level down to 1 x 1. Set `DDSD_MIPMAPCOUNT`, set `dwMipMapCount` to
+the number of levels stored, and ship a same-resref TXI containing `mipmap 1`.
+`write_packed_dds` does this: shades are box-filtered, and an odd dimension is
+filtered by area so its last row or column still counts. A lower level whose
+layer ids BC4 cannot encode gets one placeholder id per block, because those ids
+are never read. Masks, TXIs, and generated MTRs and models come
+from the tools in `SWLOR_Haks/tools/`: change the tool and regenerate, never
+hand-edit the output.
 
-The NPC-spawn crash dump confirmed a `glCompressedTexImage2D` call requesting
-the 512 x 512 first mip (262,144 bytes) from a pointer exactly 1,048,576 bytes
-after a 1024 x 1024 BC5 base level. That DDS contained no mip payload, and the
-driver faulted reading beyond the buffer. Inspection of the installed client
-confirmed that TXI `mipmap 0` controls the condition that skips this upload loop.
+A DDS must declare exactly the levels it stores. The installed 89.8193.37-17
+client's compressed upload loop derives further levels from the texture
+dimensions when mipmaps are enabled, regardless of the DDS mip count. An
+NPC-spawn crash dump confirmed a `glCompressedTexImage2D` call requesting the
+512 x 512 first mip (262,144 bytes) from a pointer exactly 1,048,576 bytes after
+a 1024 x 1024 BC5 base level. That DDS contained no mip payload, and the driver
+faulted reading beyond the buffer. So a base-only DDS with `mipmap 1` can crash
+the client. Inspection of the installed client confirmed that TXI `mipmap 0`
+controls the condition that skips this upload loop.
+
+These textures stay single-level with `mipmap 0`:
+
+- The cloak atlas (`mipmaps=False` in `CloakTintAssets.py`). `fs_cloaktint`
+  reads it with a `-10` bias and has no far-shade blend. `CloakTintAssets.py`
+  derives that shader from `fs_plt_tinter`, restoring the base-level reads first
+  (`BASE_LEVEL_READS`). A new `texture2D(texUnit7, ...)` read in `fs_plt_tinter`
+  fails `CloakTintAssets.py --check`, which stops `BuildHaks.cmd`, until the cloak
+  shader handles it. The check does not catch a new `texelFetch` read, which would
+  sample the whole atlas, so review any such read for cloaks by hand.
+- The palette atlas `plt_palette`. Its rows are categories.
 
 Use `python SWLOR_Haks/tools/GenerateTintMapAssets.py --refresh-packed-metadata`
-to repair existing DDS headers and create the TXIs without recompressing
-pixels. Generation, relocation, deduplication, and removal must preserve each
-DDS/TXI pair. Both the asset audit and C# corpus test require the pair; the GPU
-test rejects missing or enabled-mipmap TXIs before issuing compressed uploads.
-Rebuild and deploy all three `sw_tint*.hak` archives after this repair.
+to rebuild the chain and TXIs for existing masks. It leaves each base level byte
+for byte the same. Generation, relocation, deduplication, and removal must
+preserve each DDS/TXI pair. `tint_dds_layout` in `TestTintShaderMaterials.py`
+and the C# corpus test both reject a base-only header, a truncated chain, a
+missing TXI, and `mipmap 0`; keep the Python negative controls. Rebuild and deploy
+all three `sw_tint*.hak` archives after this repair.
+
+`RobeRgbModels.json` hashes `GenerateTintMapAssets.py`, so any generator edit
+fails `GenerateRobeRgbModels.py --check`. Regenerate the robes, or refresh the
+hash when the change cannot reach robe output.
+
+## Sample the shade and the layer id differently
+
+A packed mask holds two channels per texel that need opposite sampling. Most
+tint bugs come from mixing them up. These rules apply to `fs_plt_tinter`,
+`fs_plt_tinter_nm`, `fs_plt_hair_nm`, and the `fs_hav_*` shaders.
+
+- **Red is the shade: average it at a distance.** Up close, read the exact
+  base-level shade with `texture2D(texUnit7, wrappedUV, -10.0).r`. Once a texel
+  is smaller than a pixel, blend to the mipmapped shade,
+  `texture2D(texUnit7, vVertexTexCoords).r`, weighted by
+  `far = clamp(max(length(dFdx(texels)), length(dFdy(texels))) - 1.0, 0.0, 1.0)`
+  with `texels = vVertexTexCoords * tintMapSize`. A base-level shade at a distance
+  picks one texel per pixel, which shows as grain and glitter. A mipmapped shade
+  up close averages across a dye border, which makes the border fizz.
+- **Green is the layer id: never filter it.** Read it with
+  `texelFetch(texUnit7, texel, 0)` under `#if __VERSION__ >= 130`. Halfway between
+  two ids is a third, wrong layer. A texel-center `texture2D` read is not enough:
+  with mipmaps present, anisotropic filtering (16x is the client default) samples
+  several texels even at level 0. Lower mip levels of the green channel are
+  never read, so they just keep one id per block.
+- **Take derivatives from unwrapped UVs.** `fract(vVertexTexCoords)` jumps at a
+  UV seam, and a mip level picked from it there is the smallest one. Sample
+  mipmapped reads with `vVertexTexCoords`; the mask repeats.
+- **`ResolveTintTexel` takes a texel center.** Fetch that texel with `texelFetch`.
+  The smoothing path blends finished colors, never ids or shades.
+
+Known limit: far away, a pixel at a dye border averages the shades on both sides
+and colors the result with one layer's ramp, so the border color can blend a
+little. It only shows once a texel is smaller than a pixel.
+
+Robes render native palette colors through `useNativePalette`, but they still run
+the tint shader, so every sampling bug above shows on them. A robe is the quickest
+place to see grain and border fizz.
+
+## Check a shader or mask change in the client
+
+1. Build the override from the shader versions the live server ships, not from
+   `master`. A shader newer than the client's haks can fail to compile and turn
+   every dyed part magenta. Find the live version by hashing the shader in the
+   client's nwsync cache against `git log` of the file.
+2. Put the changed shaders, masks, and TXIs in the game's `development` folder,
+   which outranks every hak. Keep a list of what you put there, and remove exactly
+   that list afterward.
+3. Restart the client fully. A shader change does not show otherwise.
+4. Look at a dyed robe from far away (grain), the robe collar up close (border
+   fizz), a dyed helmet, dyed hair, and a cloak.
+5. Read `logs/nwengineLog.txt` in the game's user folder. `Failed to link material
+   custom parameter` for every row uniform means the shader did not compile.
+6. Compare with the override off before blaming a change. Split the override
+   (masks only, shaders only) to find which half causes a defect.
+
+`GenerateTintMapAssets.py --check`, `GenerateRobeRgbModels.py --check`,
+`TestTintMaterialProfiles.py`, and `TestDyeAppearance.py` run anywhere.
+`TestTintShaderMaterials.py` and `TestHelmetTintFiltering.py` render through WGL
+and need Windows and `--game-data`.
 
 ## Smooth dye edges on reported materials
 
@@ -973,6 +1190,46 @@ a new opt-in. Confirm it against the pre-conversion PLT before adding one.
 `TestHelmetTintFiltering.py --game-data <dir>` guards the opt-in list and
 compares each opt-in mask's edges with resolved-color filtering on the GPU.
 Rebuild `sw_tint_mtr.hak` after a change and restart the client.
+
+## Draw ProgFX coatings on tint materials
+
+Environment-map visual effects (`progfx.2da` Type 1: stoneskin, greater
+stoneskin, barkskin, Shadow Shield, petrify, ice skin) make the client draw a
+legacy mesh with the effect's `vdu_tex_*` texture in place of its diffuse.
+The client never swaps a texture an MTR binds, so tint materials showed no
+coating. Every generated tint MTR therefore binds `texture8 progfx_coat`
+(`texture4` on `cloaktint`, whose atlases fill 6-9) and declares
+`parameter float progFxCoat 0.0`. Every complete tint refresh writes the active
+coat's atlas cell plus one after its shader reset. When the engine applies or
+removes a coating visual effect or petrification, `ProgFxCoatRenderer` runs a
+complete refresh 0.5 s later: the client reloads the creature's materials for
+those effects and drops every shader parameter, dyes included, so writing only
+the coat left parts at their default palette rows. `ProgFxCoatEffectHooks`
+observes the engine's own visual-effect and petrify handlers: NWNX effect events
+skip visual effects, and a DM's `##dm_visualeffect` applies one outside any
+script. Without a duration, `##dm_visualeffect 14` applies an instant effect,
+which never coats anything, not even a plain creature model; test with a
+duration such as `##dm_visualeffect 14 60`. The tint shaders then use the coat as the diffuse color, its
+alpha as the environment coverage, and the coat as the vertex-lit environment
+map, like the client's legacy path. At zero the palette path is unchanged.
+
+The coat reaches only the materials the server writes. Those are the tint
+selections from `tintmap.2da`, plus the undyed materials that
+`progfxcoat.2da` lists for a model that binds them: the Havoc lamp box
+`havoc_box` on chest 316. Such a material binds the same `progfx_coat` texture
+and `progFxCoat` parameter, and its shader (`fs_hav_static`) replaces only the
+authored diffuse; the lamp's emission still lights. `HavocGlowAssets.py`
+validates the 2DA against its model bindings. The `troopbracer` overlay on
+forearm 282 draws only glow pixels, which stay lit, so it binds no coat.
+
+`SWLOR_Haks/tools/ProgFxCoatAtlas.py` builds `sw_vfx/progfx_coat.tga` (4 x 2
+cells of 256 texels; hak overrides such as SWLOR's `vdu_tex_grstone` win over
+stock). Its cell order must match `ProgFxCoatRenderer.CoatTextures`; a new
+coating texture needs a cell in both. The coat lines are kept out of material
+profile signatures, so they never rename scoped aliases. Native robe meshes
+and worn helmets that render as separate attachments do not receive creature
+material parameters and stay uncoated. The client's procedural animation of
+`vdu_tex_shade` is not reproduced; the coat uses its static base texture.
 
 ## Regression scene and checks
 
@@ -1001,6 +1258,16 @@ behavior and verify the resulting binary mesh bindings as well as catalog
 rows. The GPU regression resolves the reported feet and shins through
 the catalog and checks their actual packed masks select Leather2 row 23 with
 zero environment-map coverage.
+
+A part whose meshes take different dye masks is the exception. Neck 152 binds
+its frames, lenses and collar to their own materials (`p?h0_n152fr`, `ln`, `nk`:
+Metal 1, Leather 1, Cloth 1), so the old single neck palette must not replace
+them. Their `TintMapSources.json` entries set `explicitMeshMaterial`; the generator
+then keeps each mesh's material and writes one `tintmap.2da` row per material.
+The source conversion preserves the flag. The lens materials add `transparency 1`
+and `sample_framebuffer 1` (and keep `twosided 0`) so the partly transparent
+lenses draw after the head; without them, heads with alpha-cutout hair or fur
+showed a white fill through the lenses. The generator keeps both directives.
 
 A surviving stock PLT does not protect a stock part that stays in the KEY/BIF
 layer. Many stock parts name another part's texture as their bitmap (female

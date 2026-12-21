@@ -2,7 +2,7 @@
   "__data_type": "UTM ",
   "BlackMarket": {
     "type": "byte",
-    "value": 0
+    "value": 1
   },
   "BM_MarkDown": {
     "type": "int",
@@ -18,7 +18,7 @@
   },
   "IdentifyPrice": {
     "type": "int",
-    "value": 100
+    "value": 0
   },
   "LocName": {
     "type": "cexolocstring",
@@ -40,11 +40,11 @@
   },
   "OnOpenStore": {
     "type": "resref",
-    "value": ""
+    "value": "on_open_store"
   },
   "OnStoreClosed": {
     "type": "resref",
-    "value": ""
+    "value": "on_close_store"
   },
   "ResRef": {
     "type": "resref",
@@ -89,7 +89,7 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "frontier_helmet"
+                "value": "frontier_belt"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -108,7 +108,7 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "frontier_belt"
+                "value": "frontier_legging"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -127,7 +127,7 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "frontier_legging"
+                "value": "frontier_bracer"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -146,7 +146,7 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "frontier_bracer"
+                "value": "frontier_cloak"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -165,38 +165,19 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "frontier_cloak"
-              },
-              "Repos_PosX": {
-                "type": "word",
-                "value": 4
-              },
-              "Repos_Posy": {
-                "type": "word",
-                "value": 1
-              }
-            },
-            {
-              "__struct_id": 6,
-              "Infinite": {
-                "type": "byte",
-                "value": 1
-              },
-              "InventoryRes": {
-                "type": "resref",
                 "value": "dsar002"
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 8
+                "value": 0
               },
               "Repos_Posy": {
                 "type": "word",
-                "value": 1
+                "value": 2
               }
             },
             {
-              "__struct_id": 7,
+              "__struct_id": 6,
               "Infinite": {
                 "type": "byte",
                 "value": 1
@@ -215,7 +196,7 @@
               }
             },
             {
-              "__struct_id": 8,
+              "__struct_id": 7,
               "Infinite": {
                 "type": "byte",
                 "value": 1
@@ -223,6 +204,25 @@
               "InventoryRes": {
                 "type": "resref",
                 "value": "dsbe002"
+              },
+              "Repos_PosX": {
+                "type": "word",
+                "value": 4
+              },
+              "Repos_Posy": {
+                "type": "word",
+                "value": 2
+              }
+            },
+            {
+              "__struct_id": 8,
+              "Infinite": {
+                "type": "byte",
+                "value": 1
+              },
+              "InventoryRes": {
+                "type": "resref",
+                "value": "dslg002"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -241,15 +241,15 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "dslg002"
+                "value": "dsbr002"
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 0
+                "value": 8
               },
               "Repos_Posy": {
                 "type": "word",
-                "value": 3
+                "value": 2
               }
             },
             {
@@ -260,15 +260,15 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "dsbr002"
+                "value": "dscl002"
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 6
+                "value": 0
               },
               "Repos_Posy": {
                 "type": "word",
-                "value": 3
+                "value": 4
               }
             },
             {
@@ -279,7 +279,7 @@
               },
               "InventoryRes": {
                 "type": "resref",
-                "value": "dscl002"
+                "value": "frontier_helmet"
               },
               "Repos_PosX": {
                 "type": "word",
@@ -335,7 +335,7 @@
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 1
+                "value": 2
               },
               "Repos_Posy": {
                 "type": "word",
@@ -354,7 +354,7 @@
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 2
+                "value": 4
               },
               "Repos_Posy": {
                 "type": "word",
@@ -373,7 +373,7 @@
               },
               "Repos_PosX": {
                 "type": "word",
-                "value": 3
+                "value": 6
               },
               "Repos_Posy": {
                 "type": "word",

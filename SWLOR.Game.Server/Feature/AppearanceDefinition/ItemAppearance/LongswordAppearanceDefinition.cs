@@ -4,6 +4,9 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.ItemAppearance
     {
         public override bool IsSimple => false;
 
+        // Rare drops of this type come with unique parts that only that weapon may use.
+        public override bool KeepsOwnParts => true;
+
         public override int[] TopParts { get; } =
         {
             101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 117, 118, 119, 120, 122, 123, 125, // Color #1
@@ -11,7 +14,7 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.ItemAppearance
             301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 317, 318, 319, 320, 322, 323, 324, 325, // Color #3
             401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 417, 418, 419, 420, 422, 423, 425, // Color #4
             501, 509,  // Color #5
-            // Color #6
+            601, // Color #6 (blank: no top part)
             701, // Color #7
             801, 802, 803, 804, 805, 806, 807, 808, // Color #8
             901, 902, 903, 904, 905, 906, 907, 908 // Color #9
@@ -22,8 +25,8 @@ namespace SWLOR.Game.Server.Feature.AppearanceDefinition.ItemAppearance
             201, 202, 203, 204, 205, 206, 207, 208, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 222, 223, 224, 225, // Color #2
             301, 302, 303, 304, 305, 306, 307, 308, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 322, 323, 324, 325, // Color #3
             401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 422, 423, 424, 425, // Color #4
-            501, // Color #5
-            // Color #6
+            501, 505, // Color #5 (505: katana, a full blade for the blank top)
+            601, 609, // Color #6 (601: blank; 609: full sword)
             // Color #7
             // Color #8
             801, 802, 803, 804, 805, 806, 807, 808, // Color #8

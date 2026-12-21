@@ -151,8 +151,16 @@ namespace SWLOR.Game.Server.Service
         [NWNEventHandler(ScriptName.OnModuleExit)]
         public static void OnPlayerExit()
         {
-            var player = GetExitingObject();
-            DespawnDroid(player);
+            DespawnForLogout(GetExitingObject());
+        }
+
+        /// <summary>
+        /// Puts the droid away when its owner logs out. A logout costs the controller cooldown, so relogging cannot reset a hurt droid,
+        /// unless the restart warning has gone out: leaving before the restart is not choosing to dismiss the droid.
+        /// </summary>
+        public static void DespawnForLogout(uint player)
+        {
+            DespawnDroid(player, applyRecastDelay: !ServerRestart.IsNearRestart(DateTime.UtcNow));
         }
 
         private static string CanGiveItemToDroid(uint item)
@@ -388,8 +396,9 @@ namespace SWLOR.Game.Server.Service
                         case DroidStatSubType.Vibroknife:
                             AddSkillBonus(details.Skills, SkillType.Vibroknife, value);
                             break;
+                        // Droids cannot use saber weapons. Items built before the skills were removed may still carry them.
                         case DroidStatSubType.Lightsaber:
-                            AddSkillBonus(details.Skills, SkillType.Lightsaber, value);
+                        case DroidStatSubType.Saberstaff:
                             break;
                         case DroidStatSubType.HeavyVibroblade:
                             AddSkillBonus(details.Skills, SkillType.HeavyVibroblade, value);
@@ -399,9 +408,6 @@ namespace SWLOR.Game.Server.Service
                             break;
                         case DroidStatSubType.TwinBlade:
                             AddSkillBonus(details.Skills, SkillType.TwinBlade, value);
-                            break;
-                        case DroidStatSubType.Saberstaff:
-                            AddSkillBonus(details.Skills, SkillType.Saberstaff, value);
                             break;
                         case DroidStatSubType.Katar:
                             AddSkillBonus(details.Skills, SkillType.Katar, value);
@@ -545,8 +551,9 @@ namespace SWLOR.Game.Server.Service
                         case DroidStatSubType.Vibroknife:
                             details.Vibroknife += value;
                             break;
+                        // Droids cannot use saber weapons. Parts built before the skills were removed may still carry them.
                         case DroidStatSubType.Lightsaber:
-                            details.Lightsaber += value;
+                        case DroidStatSubType.Saberstaff:
                             break;
                         case DroidStatSubType.HeavyVibroblade:
                             details.HeavyVibroblade += value;
@@ -556,9 +563,6 @@ namespace SWLOR.Game.Server.Service
                             break;
                         case DroidStatSubType.TwinBlade:
                             details.TwinBlade += value;
-                            break;
-                        case DroidStatSubType.Saberstaff:
-                            details.Saberstaff += value;
                             break;
                         case DroidStatSubType.Katar:
                             details.Katar += value;
@@ -927,7 +931,7 @@ namespace SWLOR.Game.Server.Service
             DeleteLocalObject(droid, DroidControlItemVariable);
         }
 
-        private static void DespawnDroid(uint player)
+        private static void DespawnDroid(uint player, bool applyRecastDelay = true)
         {
             var droid = GetDroid(player);
             if (!GetIsObjectValid(droid))
@@ -948,7 +952,8 @@ namespace SWLOR.Game.Server.Service
             DestroyObject(droid, 0.1f);
             ClearTemporaryData(player, droid);
 
-            Recast.ApplyRecastDelay(player, RecastGroup.DroidController, RecastDelaySeconds);
+            if (applyRecastDelay)
+                Recast.ApplyRecastDelay(player, RecastGroup.DroidController, RecastDelaySeconds);
             CloseAppearanceEditor(player);
         }
 
@@ -993,9 +998,18 @@ namespace SWLOR.Game.Server.Service
         }
 
         /// <summary>
-        /// When a player enters space or forcefully removes a droid from the party, the droid gets despawned.
+        /// When a player enters space, the droid gets despawned. The player did not choose this, so the controller does not go on cooldown.
         /// </summary>
         [NWNEventHandler(ScriptName.OnSpaceEnter)]
+        public static void DespawnForSpace()
+        {
+            var player = OBJECT_SELF;
+            DespawnDroid(player, applyRecastDelay: false);
+        }
+
+        /// <summary>
+        /// When a player removes a droid from the party, the droid gets despawned and the controller goes on cooldown.
+        /// </summary>
         [NWNEventHandler(ScriptName.OnAssociateRemoveBefore)]
         public static void RemoveAssociate()
         {

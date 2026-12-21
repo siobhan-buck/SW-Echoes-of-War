@@ -167,6 +167,14 @@ The hook fires after every modal close (confirm and cancel, both modal kinds).
   group directly and never schedule delayed re-applies (`GuiGroupLayoutSourceTests`
   enforces the single root call). `SwapNestedPartialView` is `ChangePartialView` with
   before/after callbacks.
+- **A layout change waits for the player to let go of the mouse button.** NUI fires a
+  button's `click` on the press. A root layout that arrives before the release replaces
+  the pressed control, the window never sees the release, and it then ignores every
+  press, close button included, until the player relogs (Player List "Send Tell", Nov
+  2026, reproduced in the live client). `Gui.HandleNuiEvents` records `click`/`mousedown`
+  and `mouseup` on the view model, and `ApplyRootLayout` holds the layout until the
+  release (`GuiPressLayoutHold`, with a 3-second fallback when no release is reported).
+  Binds sent while the layout is held are re-sent after it.
 - **Every group-layout change rebuilds the whole window.** Controls outside the
   changed group are recreated too, so scroll positions reset. Rebuilt controls do not
   send watch events, and values pushed while their controls were on screen survive.
@@ -176,7 +184,11 @@ The hook fires after every modal close (confirm and cancel, both modal kinds).
   (labels, lists, visibility). It does not re-send input values (`textedit`, `check`,
   `combo`, `slider`, `options`, toggles, `color_picker`) or watched binds, because
   that would overwrite what the player typed. Set those after the swap, for example
-  in `onAfterApply`.
+  in `onAfterApply`. A watched input built without its value reports the control's
+  default (a slider reports its minimum), and saving that report corrupts player data:
+  the Hotbars window saved every bar at one slot (Nov 2026). Such windows send the
+  values again and only then start watching, one tick after the swap
+  (`ExtraHotbarSetupViewModel.Listen`).
 - **A group that is not on screen keeps its layout until it is.** While a modal is
   showing, or when the group belongs to a partial that is not displayed, the layout
   is remembered and nothing is sent. A mistyped element id therefore shows nothing and
@@ -187,6 +199,22 @@ The hook fires after every modal close (confirm and cancel, both modal kinds).
   client. `Bind` clears assigned group layouts when a window opens.
 - After a partial makes the whole window layout fail (e.g. loading an R2c shape), the
   remembered layout fails every rebuild — close and reopen the window.
+
+### R8 — Windows do not follow a game window resize (verified in the real client 2026-11)
+
+NUI windows sit at fixed screen pixels. NUI has no screen anchors (the window's
+`edge_constraint` only keeps margins) and raises no event when the game window is
+resized. `GetPlayerDeviceProperty` `GuiWidth`/`GuiHeight` do update live. When the game
+window shrinks, the client pushes each window that would leave the screen back on by
+the smallest amount and reports that spot through the `Geometry` watch, which
+`Gui` saves. Nothing moves a window back when the game window grows again.
+
+- A HUD window the player cannot move works out its spot from the screen size on
+  each refresh (`PlayerStatusViewModel`, `PlayerStatusPortraitViewModel`).
+- A window the player places keeps the spot they chose plus the screen it was chosen
+  on, and moves with the screen edges it sits nearest when the screen changes
+  (`ExtraHotbarViewModel.FollowScreen`). Treat a `Geometry` report that arrives with a
+  new screen size as the client's push, not a drag.
 
 ## Verified-working shapes (do not fear these)
 

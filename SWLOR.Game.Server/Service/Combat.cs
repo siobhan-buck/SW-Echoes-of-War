@@ -97,8 +97,8 @@ namespace SWLOR.Game.Server.Service
         private static readonly Dictionary<uint, float> _attackSwingDebts = new();
         private static readonly Dictionary<uint, float> _attackSwingDebtsWithoutLimitedReduction = new();
         private static readonly Dictionary<uint, RepeatedTargetDamageState> _repeatedTargetDamageStates = new();
-        private static readonly Dictionary<uint, RepeatedTargetDamageState> _meleeRepeatedTargetDamageStates = new();
-        private static readonly Dictionary<uint, RepeatedTargetDamageState> _rangedRepeatedTargetDamageStates = new();
+        private static readonly Dictionary<uint, MeleeRepeatedTargetStack> _meleeRepeatedTargetDamageStates = new();
+        private static readonly Dictionary<uint, RangedRepeatedTargetStack> _rangedRepeatedTargetDamageStates = new();
         private static readonly HashSet<uint> _containmentNormalizationTargets = new();
         private static readonly Dictionary<uint, int> _meleeAutoAttackCycleCounts = new();
         private static readonly Dictionary<uint, SameTargetPressureState> _sameTargetPressureStates = new();
@@ -162,6 +162,8 @@ namespace SWLOR.Game.Server.Service
             public bool StaminaRestoreApplied { get; set; }
             public int HitStaminaRefunded { get; set; }
             public int DeferredImpactCount { get; set; }
+            /// <summary>Scheduled impacts running under this captured activation; they outlive the 35 second window.</summary>
+            public int ScheduledImpactDepth { get; set; }
         }
 
         private sealed class SuppressionAbilityUseState
@@ -1100,6 +1102,7 @@ namespace SWLOR.Game.Server.Service
                 damage = ApplySkillAreaAbilityDamageModifier(attacker, skillType, damage, isArea);
                 damage = ApplyPhysicalAbilityShapeDamageModifier(attacker, damageType, damage, isSingleTarget);
                 damage = ApplyAreaAbilityAfterDeflectionDamageModifier(attacker, skillType, damage, isArea);
+                damage = ApplyRangedAbilityLongRangeDamageModifier(attacker, defender, skillType, damage);
             }
 
             damage = ApplyMimicryAbilityDamageModifier(attacker, damage, skillType, isAbilityDamage);
@@ -1108,6 +1111,7 @@ namespace SWLOR.Game.Server.Service
             damage = ApplyDamageTypeDealtModifiers(attacker, damage, damageType);
             damage = ApplyWeaponAndForceDamageModifier(attacker, damage, skillType, damageType);
             damage = ApplyAbilityShapeDamageModifier(attacker, damage, isAbilityDamage, ability);
+            damage = ApplyThrowingSingleTargetDamageModifier(attacker, skillType, damage, isAbilityDamage, ability);
             damage = ApplyTargetLowHPDamageModifier(attacker, defender, damage);
 
             damage = ApplyTargetStatusDamageModifiers(
@@ -1185,6 +1189,34 @@ namespace SWLOR.Game.Server.Service
                     ? Stat.GetStatAdjustment(attacker, StatType.AreaAbilityDamagePercentAdjustment)
                     : 0;
             return ApplyPercentDamageAdjustment(damage, adjustment);
+        }
+
+        /// <summary>
+        /// Applies ThrowingSingleTargetDamagePercentAdjustment to Throwing auto-attacks and
+        /// single-target hostile Throwing abilities, the Throwing-only form of the single-target
+        /// scope used by SingleTargetDamagePercentAdjustment.
+        /// </summary>
+        public static int ApplyThrowingSingleTargetDamageModifier(
+            uint attacker,
+            SkillType skillType,
+            int damage,
+            bool isAbilityDamage,
+            AbilityDetail ability)
+        {
+            if (damage <= 0 || skillType != SkillType.Throwing)
+                return damage;
+
+            var isSingleTarget = !isAbilityDamage ||
+                                 ability?.IsHostileAbility == true && Ability.IsSingleTargetImpact(attacker, ability);
+            if (!isSingleTarget)
+                return damage;
+
+            var adjustment = Stat.GetStatAdjustment(
+                attacker,
+                StatType.ThrowingSingleTargetDamagePercentAdjustment);
+            return adjustment == 0
+                ? damage
+                : ApplyPercentDamageAdjustment(damage, adjustment);
         }
 
         /// <summary>
@@ -1602,7 +1634,8 @@ namespace SWLOR.Game.Server.Service
                     defender, source[StatType.AutoAttackSplashMaximumTargets]);
                 // Auto-attack riders run inside GetDamageRoll. Dispatching another damage event
                 // here would re-enter the native attack and overwrite its shared combat context.
-                DelayCommand(0.0f, () =>
+                // That hook has no OBJECT_SELF, so a bare DelayCommand is dropped; the module owns it.
+                AssignCommand(GetModule(), () => DelayCommand(0.0f, () =>
                 {
                     if (!GetIsObjectValid(attacker))
                         return;
@@ -1616,7 +1649,7 @@ namespace SWLOR.Game.Server.Service
                         if (GetIsObjectValid(target) && !GetIsDead(target))
                             ApplyTriggeredDamage(attacker, target, damage, CombatDamageType.Physical, skillType);
                     }
-                });
+                }));
             }
         }
 
@@ -2693,7 +2726,12 @@ namespace SWLOR.Game.Server.Service
             var requiredCategory = GetStatusEffectCategoryFromStat(Stat.GetStatAdjustment(
                 defender,
                 StatType.DamageTakenNextSkillAbilityRequiredCategory));
+            var wasArmed = TemporaryStatModifier.GetStatAdjustment(
+                defender,
+                StatType.NextSkillAbilityDamageBonus,
+                StatType.NextSkillAbilitySkillType) == damageBonus;
             GrantNextSkillAbilityBonuses(defender, skillType, damageBonus, 0, window, requiredCategory: requiredCategory);
+            ShowReadyCue(defender, wasArmed, damageBonus, ReadyCue.Damage("Breaker Reversal", damageBonus));
         }
 
         public static void ApplyLowHPDamageTakenEffects(uint defender, int damage)
@@ -3756,7 +3794,7 @@ namespace SWLOR.Game.Server.Service
 
             foreach (var source in Stat.GetStatSources(creature, StatType.AvoidedAttackNextSkillAbilityStaminaCostAdjustment))
             {
-                GrantNextSkillAbilityStaminaCostAdjustment(
+                GrantCuedNextSkillAbilityStaminaCostAdjustment(
                     creature,
                     GetSkillTypeFromStat(source[StatType.AvoidedAttackNextSkillAbilitySkillType]),
                     source[StatType.AvoidedAttackNextSkillAbilityStaminaCostAdjustment],
@@ -4338,6 +4376,12 @@ namespace SWLOR.Game.Server.Service
             if (skillType == SkillType.Invalid || duration <= 0 && damageBonus <= 0)
                 return;
 
+            var wasArmed = TemporaryStatModifier.GetStatAdjustment(
+                creature,
+                StatType.GuardedHitNextSkillAbilityExposedDamageBonus,
+                StatType.GuardedHitNextSkillAbilityExposedDurationSeconds) != 0;
+            ShowReadyCue(creature, wasArmed, damageBonus, ReadyCue.Damage("Guard Reversal", damageBonus));
+
             var window = Math.Max(1, duration);
             TemporaryStatModifier.Replace(
                 creature,
@@ -4802,6 +4846,24 @@ namespace SWLOR.Game.Server.Service
             return ApplyPercentDamageAdjustment(damage, adjustment);
         }
 
+        public static int ApplyRangedAbilityLongRangeDamageModifier(
+            uint attacker,
+            uint defender,
+            SkillType skillType,
+            int damage)
+        {
+            if (damage <= 0 || !IsRangedAbilityLongRangeTarget(attacker, defender, skillType))
+                return damage;
+
+            var adjustment = Stat.GetStatAdjustment(
+                attacker,
+                StatType.RangedAbilityLongRangeDamagePercentAdjustment);
+            if (adjustment == 0)
+                return damage;
+
+            return ApplyPercentDamageAdjustment(damage, adjustment);
+        }
+
         public static int ApplyAreaAbilityAfterDeflectionDamageModifier(
             uint attacker,
             SkillType skillType,
@@ -4933,19 +4995,28 @@ namespace SWLOR.Game.Server.Service
                 return damage;
             }
 
-            if (!_meleeRepeatedTargetDamageStates.TryGetValue(attacker, out var state) ||
-                state.Target != defender)
+            if (!_meleeRepeatedTargetDamageStates.TryGetValue(attacker, out var state))
             {
-                state = new RepeatedTargetDamageState(defender);
+                state = new MeleeRepeatedTargetStack(defender);
+                _meleeRepeatedTargetDamageStates[attacker] = state;
             }
 
             var maxStacks = Math.Max(1, (int)Math.Ceiling(maxBonus / (float)bonusPerHit));
-            state.Stacks = Math.Min(state.Stacks + 1, maxStacks);
-            state.LastHit = DateTime.UtcNow;
-            _meleeRepeatedTargetDamageStates[attacker] = state;
+            var stackRaised = state.RegisterHit(defender, maxStacks);
+            var stackBonus = Math.Min(maxBonus, state.Stacks * bonusPerHit);
 
             MeleeRepeatedTargetDamageStatusEffect.Refresh(attacker, state.Stacks, statusEffectIcon);
-            return damage + Math.Min(maxBonus, state.Stacks * bonusPerHit);
+
+            // Announce the stack only while it builds; hits at the cap stay silent.
+            if (stackRaised && GetIsPC(attacker))
+            {
+                FloatingTextStringOnCreature(
+                    ColorToken.Combat(MeleeRepeatedTargetStack.GetStackText(statusEffectIcon, state.Stacks, maxStacks, stackBonus)),
+                    attacker,
+                    false);
+            }
+
+            return damage + stackBonus;
         }
 
         /// <summary>
@@ -4978,21 +5049,16 @@ namespace SWLOR.Game.Server.Service
                 return damage;
 
             var now = DateTime.UtcNow;
-            if (!_rangedRepeatedTargetDamageStates.TryGetValue(attacker, out var state) ||
-                state.Target != defender ||
-                durationSeconds > 0 && (now - state.LastHit).TotalSeconds > durationSeconds)
+            if (!_rangedRepeatedTargetDamageStates.TryGetValue(attacker, out var state))
             {
-                state = new RepeatedTargetDamageState(defender);
+                state = new RangedRepeatedTargetStack(defender, now);
+                _rangedRepeatedTargetDamageStates[attacker] = state;
             }
 
             var maxStacks = Math.Max(1, (int)Math.Ceiling(maxBonus / (float)bonusPerHit));
-            state.Stacks = Math.Min(state.Stacks + 1, maxStacks);
-            state.LastHit = now;
-            _rangedRepeatedTargetDamageStates[attacker] = state;
+            var stackRaised = state.RegisterHit(defender, maxStacks, now, durationSeconds);
 
-            // Keep the stack visible and refresh its timer on every qualifying hit. The
-            // floating text is deliberately emitted here, after the stack has been capped,
-            // so it always reports the actual bonus that the next hit receives.
+            // Keep the stack visible and refresh its timer on every qualifying hit.
             var stackBonus = Math.Min(maxBonus, state.Stacks * bonusPerHit);
             StatusEffect.RemoveStatusEffect(attacker, typeof(SustainedFireStatusEffect), false);
             StatusEffect.ApplyStatusEffect(
@@ -5000,10 +5066,11 @@ namespace SWLOR.Game.Server.Service
                 attacker,
                 new SustainedFireStatusEffect(state.Stacks, maxStacks, stackBonus),
                 durationSeconds > 0 ? durationSeconds : 0f);
-            if (GetIsPC(attacker))
+            // Announce the stack only while it builds; hits at the cap stay silent.
+            if (stackRaised && GetIsPC(attacker))
             {
                 FloatingTextStringOnCreature(
-                    ColorToken.Combat($"Sustained Fire {state.Stacks}/{maxStacks} (+{stackBonus} DMG)"),
+                    ColorToken.Combat(RangedRepeatedTargetStack.GetStackText(state.Stacks, maxStacks, stackBonus)),
                     attacker,
                     false);
             }
@@ -5677,11 +5744,15 @@ namespace SWLOR.Game.Server.Service
             if (ability == null || !ability.IsHostileAbility)
                 return;
 
-            var requiredSkillType = GetSkillTypeFromStat(Stat.GetStatAdjustment(
-                activator,
-                StatType.AbilityUsedMovementSpeedPercentAdjustmentSkillType));
-            if (!SkillTypeMatches(skillType, requiredSkillType))
+            if (!AbilityUsedTriggerSkillMatches(
+                    activator,
+                    ability,
+                    skillType,
+                    StatType.AbilityUsedMovementSpeedPercentAdjustmentSkillType,
+                    StatType.AbilityUsedMovementSpeedRangedOnly))
+            {
                 return;
+            }
 
             var movementSpeed = Stat.GetStatAdjustment(activator, StatType.AbilityUsedMovementSpeedPercentAdjustment);
             var duration = Stat.GetStatAdjustment(activator, StatType.AbilityUsedMovementSpeedDurationSeconds);
@@ -7675,6 +7746,15 @@ namespace SWLOR.Game.Server.Service
             var nextAttackWindow = Stat.GetStatAdjustment(
                 activator,
                 StatType.StatusAppliedNextAttackWindowSeconds);
+            if (nextAttackWindow > 0)
+            {
+                var wasArmed = TemporaryStatModifier.GetStatAdjustment(
+                    activator,
+                    StatType.NextAttackStatusAppliedDMGBonus,
+                    StatType.NextAttackStatusAppliedDMGBonus) != 0;
+                ShowReadyCue(activator, wasArmed, nextAttackDamage, ReadyCue.Damage("Charged Blows", nextAttackDamage));
+            }
+
             GrantStatusAppliedNextAttackDamageBonus(activator, nextAttackDamage, nextAttackWindow);
 
             ApplyStatusAppliedSelfEffects(activator);
@@ -10538,7 +10618,7 @@ namespace SWLOR.Game.Server.Service
             if (!_abilityStaminaCosts.TryGetValue(key, out state))
                 return false;
 
-            if ((DateTime.UtcNow - state.SpentAt).TotalSeconds <= 35)
+            if (state.ScheduledImpactDepth > 0 || (DateTime.UtcNow - state.SpentAt).TotalSeconds <= 35)
                 return true;
 
             _abilityStaminaCosts.Remove(key);
@@ -10592,6 +10672,38 @@ namespace SWLOR.Game.Server.Service
             {
                 state.DeferredImpactCount++;
             }
+        }
+
+        /// <summary>
+        /// Captures this activation's stamina cost context for impacts that land after the cast ends, such as
+        /// scheduled device pulses. Returns a wrapper that runs an impact with that activation's context in place,
+        /// so its hit rewards share the stamina the activation paid and a later activation of the same ability
+        /// cannot be charged for them. Returns null when the activation paid no stamina.
+        /// </summary>
+        public static Action<Action> CaptureAbilityStaminaCostContext(uint creature, AbilityDetail ability)
+        {
+            if (!TryGetAbilityStaminaCostState(creature, ability, out var state))
+                return null;
+
+            var key = (creature, ability);
+            return impact =>
+            {
+                _abilityStaminaCosts.TryGetValue(key, out var current);
+                _abilityStaminaCosts[key] = state;
+                state.ScheduledImpactDepth++;
+                try
+                {
+                    impact();
+                }
+                finally
+                {
+                    state.ScheduledImpactDepth--;
+                    if (current == null)
+                        _abilityStaminaCosts.Remove(key);
+                    else
+                        _abilityStaminaCosts[key] = current;
+                }
+            };
         }
 
         public static void CompleteAbilityStaminaCostContext(uint creature, AbilityDetail ability)
@@ -10882,7 +10994,8 @@ namespace SWLOR.Game.Server.Service
                 ability,
                 StatType.SecondaryAbilityUsedEvasionPercentAdjustmentSkillType,
                 StatType.SecondaryAbilityUsedEvasionPercentAdjustment,
-                StatType.SecondaryAbilityUsedEvasionDurationSeconds);
+                StatType.SecondaryAbilityUsedEvasionDurationSeconds,
+                StatType.SecondaryAbilityUsedEvasionRangedOnly);
         }
 
         private static void ApplyAbilityUsedSkillEvasionChannel(
@@ -10890,14 +11003,18 @@ namespace SWLOR.Game.Server.Service
             AbilityDetail ability,
             StatType skillTypeStat,
             StatType evasionStat,
-            StatType durationStat)
+            StatType durationStat,
+            StatType? rangedOnlyStat = null)
         {
-            var triggerSkillType = GetSkillTypeFromStat(Stat.GetStatAdjustment(
-                activator,
-                skillTypeStat));
-            var abilitySkillType = GetAbilitySkillType(activator, ability);
-            if (!SkillTypeMatches(abilitySkillType, triggerSkillType))
+            if (!AbilityUsedTriggerSkillMatches(
+                    activator,
+                    ability,
+                    GetAbilitySkillType(activator, ability),
+                    skillTypeStat,
+                    rangedOnlyStat))
+            {
                 return;
+            }
 
             var evasionPercent = Stat.GetStatAdjustment(
                 activator,
@@ -10920,12 +11037,15 @@ namespace SWLOR.Game.Server.Service
             if (ability?.IsHostileAbility != true)
                 return;
 
-            var triggerSkillType = GetSkillTypeFromStat(Stat.GetStatAdjustment(
-                activator,
-                StatType.AbilityUsedRangedDeflectionSkillType));
-            var abilitySkillType = GetAbilitySkillType(activator, ability);
-            if (!SkillTypeMatches(abilitySkillType, triggerSkillType))
+            if (!AbilityUsedTriggerSkillMatches(
+                    activator,
+                    ability,
+                    GetAbilitySkillType(activator, ability),
+                    StatType.AbilityUsedRangedDeflectionSkillType,
+                    StatType.AbilityUsedRangedDeflectionRangedOnly))
+            {
                 return;
+            }
 
             var deflection = Stat.GetStatAdjustment(
                 activator,
@@ -11827,6 +11947,43 @@ namespace SWLOR.Game.Server.Service
             return requiredSkillType == SkillType.Invalid || SkillTypeMatches(actualSkillType, requiredSkillType);
         }
 
+        private static bool AbilityUsedTriggerSkillMatches(
+            uint activator,
+            AbilityDetail ability,
+            SkillType abilitySkillType,
+            StatType skillTypeStat,
+            StatType? rangedOnlyStat)
+        {
+            var requiredSkillType = GetSkillTypeFromStat(Stat.GetStatAdjustment(activator, skillTypeStat));
+            var rangedOnly = rangedOnlyStat.HasValue &&
+                             Stat.GetStatAdjustment(activator, rangedOnlyStat.Value) > 0;
+
+            return AbilityUsedTriggerSkillMatches(
+                abilitySkillType,
+                requiredSkillType,
+                rangedOnly,
+                ability?.IsHostileAbility == true);
+        }
+
+        /// <summary>
+        /// Decides whether an activated ability fires an "after using an ability" trigger. A ranged-only
+        /// trigger fires from any hostile ranged weapon ability (Pistol, Twin Pistol, Rifle or Throwing),
+        /// optionally narrowed by a skill selector; otherwise the ability's skill must match the selector.
+        /// </summary>
+        public static bool AbilityUsedTriggerSkillMatches(
+            SkillType abilitySkillType,
+            SkillType requiredSkillType,
+            bool rangedOnly,
+            bool isHostileAbility)
+        {
+            if (!rangedOnly)
+                return SkillTypeMatches(abilitySkillType, requiredSkillType);
+
+            return isHostileAbility &&
+                   IsRangedWeaponSkill(abilitySkillType) &&
+                   SkillTypeMatchesOrGlobal(abilitySkillType, requiredSkillType);
+        }
+
         private static bool IsWeaponOrForceDamage(SkillType skillType, CombatDamageType damageType)
         {
             return skillType == SkillType.Force ||
@@ -12110,6 +12267,38 @@ namespace SWLOR.Game.Server.Service
                 StatType.NextAttackStatusAppliedDMGBonus);
         }
 
+        private static void GrantCuedNextSkillAbilityStaminaCostAdjustment(
+            uint creature,
+            SkillType skillType,
+            int adjustment,
+            int durationSeconds,
+            string group = null,
+            bool rangedOnly = false,
+            bool hostileOnly = false)
+        {
+            if (durationSeconds <= 0)
+                return;
+
+            group ??= GetDefaultNextSkillAbilityStaminaCostGroup(skillType);
+            var wasArmed = TemporaryStatModifier.GetStatAdjustment(
+                creature,
+                StatType.NextSkillAbilityStaminaCostAdjustment,
+                group) != 0;
+            GrantNextSkillAbilityStaminaCostAdjustment(creature, skillType, adjustment, durationSeconds, group, rangedOnly, hostileOnly);
+            ShowReadyCue(creature, wasArmed, adjustment, ReadyCue.StaminaDiscount(adjustment));
+        }
+
+        private static string GetDefaultNextSkillAbilityStaminaCostGroup(SkillType skillType)
+        {
+            return $"{StatType.NextSkillAbilityStaminaCostAdjustmentSkillType}:{(int)skillType}";
+        }
+
+        private static void ShowReadyCue(uint creature, bool wasArmed, int bonus, string text)
+        {
+            if (ReadyCue.ShouldShow(GetIsPC(creature), wasArmed, bonus))
+                FloatingTextStringOnCreature(ColorToken.Combat(text), creature, false);
+        }
+
         public static void GrantNextSkillAbilityStaminaCostAdjustment(
             uint creature,
             SkillType skillType,
@@ -12124,7 +12313,7 @@ namespace SWLOR.Game.Server.Service
                 durationSeconds <= 0)
                 return;
 
-            group ??= $"{StatType.NextSkillAbilityStaminaCostAdjustmentSkillType}:{(int)skillType}";
+            group ??= GetDefaultNextSkillAbilityStaminaCostGroup(skillType);
             TemporaryStatModifier.Replace(
                 creature,
                 StatType.NextSkillAbilityStaminaCostAdjustmentSkillType,
@@ -12158,7 +12347,7 @@ namespace SWLOR.Game.Server.Service
                 source,
                 StatType.BleedingStatusExpiredNextSkillAbilityWindowSeconds);
 
-            GrantNextSkillAbilityStaminaCostAdjustment(source, skillType, adjustment, windowSeconds);
+            GrantCuedNextSkillAbilityStaminaCostAdjustment(source, skillType, adjustment, windowSeconds);
         }
 
         private static void GrantNextSkillAutoAttackDamageBonus(
@@ -13006,6 +13195,28 @@ namespace SWLOR.Game.Server.Service
                 totalReduction,
                 -MaximumAttackDelayAdjustmentPercent,
                 MaximumAttackDelayAdjustmentPercent);
+        }
+
+        /// <summary>
+        /// Attack delay reduction that depends on the swing's target, such as Flurry Stance's Haste
+        /// for Throwing auto-attacks against bleeding targets. Positive values respect Haste suppression.
+        /// </summary>
+        public static int GetTargetAttackDelayReduction(uint attacker, uint target, SkillType skillType)
+        {
+            if (skillType != SkillType.Throwing ||
+                !GetIsObjectValid(target) ||
+                GetObjectType(target) != SWLOR.NWN.API.NWScript.Enum.ObjectType.Creature ||
+                !StatusEffect.HasStatusEffectCategory(target, StatusEffectCategory.Bleeding))
+            {
+                return 0;
+            }
+
+            var reduction = Stat.GetStatAdjustment(
+                attacker,
+                StatType.ThrowingAttackDelayReductionToBleedingTargetPercent);
+            return reduction > 0 && IsAttackDelayReductionSuppressed(attacker)
+                ? 0
+                : reduction;
         }
 
         private static int GetDualWieldAttackDelayReduction(uint attacker) =>

@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from .stack import LiveStackError, Stack, capture, create, destroy, log, play, project_resources, start
+from .stack import RENDERER_ENV, RENDERERS,LiveStackError, Stack, capture, create, destroy, log, play, project_resources, record_video, start
 
 
 def parser() -> argparse.ArgumentParser:
@@ -37,6 +37,17 @@ def parser() -> argparse.ArgumentParser:
     up.add_argument('--server-env', action='append', metavar='KEY=VALUE',
                     help='Extra server environment, for example an environment-gated test driver switch.')
     up.add_argument('--player-name', default='SwlorLive', help='Client player (login) name.')
+    up.add_argument('--show-render-stats', action='store_true',
+                    help='Show the native renderer statistics in the isolated client for cadence checks.')
+    up.add_argument('--gpu-renderer', choices=RENDERERS,
+                    help=f'Client renderer (default: {RENDERER_ENV} when set, else wsl-d3d12, the WSL2 GPU '
+                         'through D3D12 behind the private Xvfb display). "up" stops before starting the server '
+                         'when that GPU is unavailable; use "software" (Mesa llvmpipe, about 2 fps) on machines '
+                         f'without one, or set {RENDERER_ENV}=software once for that machine.')
+    up.add_argument('--window-size', choices=('1280x720', '960x600', '800x600', '640x480'), default='1280x720',
+                    help='Native client size; smaller windows are available for motion-capture cadence.')
+    up.add_argument('--motion-capture', action='store_true',
+                    help='Reduce post-processing and disable shadows in this isolated profile for motion checks.')
     up.add_argument('--no-seed', action='store_true', help='Do not seed the Player record for --character.')
     up.add_argument('--play', action='store_true', help='Click Play at character select after the client starts.')
     up.add_argument('--settle', type=float, default=45,

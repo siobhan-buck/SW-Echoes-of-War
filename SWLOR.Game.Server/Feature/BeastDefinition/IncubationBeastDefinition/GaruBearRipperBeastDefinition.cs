@@ -17,7 +17,7 @@ namespace SWLOR.Game.Server.Feature.BeastDefinition.IncubationBeastDefinition
                 .Name("Garu Bear Ripper")
                 .Appearance(AppearanceType.BeastmanBear2bloodsong)
                 .AppearanceScale(1f)
-                .SoundSetId(12)
+                .SoundSetId(8)
                 .PortraitId(3479)
                 .CombatStats(AbilityType.Agility, AbilityType.Might)
                 .Role(BeastRoleType.Damage)
@@ -32,10 +32,8 @@ namespace SWLOR.Game.Server.Feature.BeastDefinition.IncubationBeastDefinition
 
 				.CanMutateInto(BeastType.MustardlashSlime)
 				.MutationWeight(10)
-				.MutationRequiresLyaseColor(EnzymeColorType.Red, 3)
-				.MutationRequiresIsomeraseColor(EnzymeColorType.Red, 2)
-				.MutationRequiresHydrolaseColor(EnzymeColorType.Blue, 2)
-				.MutationRequiresDayOfWeek(DayOfWeek.Tuesday, DayOfWeek.Sunday)
+				.MutationRequiresIsomeraseColor(EnzymeColorType.Yellow, 3)
+				.MutationRequiresDayOfWeek(DayOfWeek.Saturday)
 
                 ;
 

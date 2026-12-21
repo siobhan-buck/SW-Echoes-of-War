@@ -16,8 +16,8 @@ settings are cached at startup. Gameplay and server audit logs are unaffected.
 | Source | Feedback retained |
 | --- | --- |
 | `Space`, all ship modules | Ship and direct-hull damage amounts, hit/miss results, hull/shield/capacitor restoration, repair fields, and E-War activation. |
-| `ResolveAttackRoll`, `Ability`, `Combat` | Attack and ability outcomes, critical hits/immunity, Guard and Critical Ward mitigation, deflection/reflection, temporary-HP damage, resource drains, and readiness/stack/recharge information. |
-| `StatusEffect`, `GuardedStatusEffect` | Status application, expiry, resistance, duration changes, application failures, and guarding relationships. Existing per-effect message opt-outs remain respected. |
+| `ResolveAttackRoll`, `Ability`, `Combat` | Attack and ability outcomes, critical hits/immunity, Guard and Critical Ward mitigation, deflection/reflection, temporary-HP damage, resource drains, readiness/stack/recharge information, and aura and stance deactivation. An aura or stance that a newly activated one replaces (the Social aura limit, another rank of the same aura, or another stance) gets the same "deactivated" line as a manual switch-off, naming its replacement. |
+| `StatusEffect`, `GuardedStatusEffect` | Status application, expiry, resistance, duration changes, application failures, and guarding relationships. Existing per-effect message opt-outs remain respected. While the bearer or the applying creature is in stealth or invisible, application and worn-off messages go only to them, so they never name a hidden creature to nearby players. |
 | `PvpCombat` | Private combat-log lines when a player enters PvP combat, at each healing-reduction and damage-increase step, and when it ends. At most 12 per fight: one at the start, five healing steps, five damage steps and one at the end. |
 | `UsePerkFeat` | Queue, ready, interruption, and expiry/cancellation notices. Nearby delivery includes the actor once. Stale timers and silent cleanup do not produce Production notices. |
 | `Skill`, `BeastMastery`, `Guild`, `Faction`, `RoleplayXP` | XP and point gains/losses, debt repayment, standings, level/rank changes, and unlocks. |
@@ -53,6 +53,9 @@ Warnings remain visible in Production, with only repeated copies limited:
   creature, including both PC and NPC attackers.
 - Skill cap: once per minute across skills and blocked/overflow outcomes. A kill
   can award several skills, but the total-rank cap and unlock remedy are the same.
+- Skill rank limit: once per skill per login. The first award to a skill held at
+  a player-set limit explains why XP stopped; later awards to that skill stay
+  quiet until the player logs in again. Another limited skill still warns once.
 - Mimicry rank gates and failed decoding: once per technique/failure reason per
   minute across NPCs. Testing shows every occurrence of these warnings.
 - Aura buffs from Ability auras (Leadership Vanguard Command and Field Steward):

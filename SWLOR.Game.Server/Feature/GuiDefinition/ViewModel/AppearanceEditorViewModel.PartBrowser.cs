@@ -56,6 +56,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         // ---------------- selected part bindings ----------------
         public string PartPreviewImage { get => Get<string>(); set => Set(value); }
+        public string SelectedPartLeather1Tooltip => Get<string>();
+        public string SelectedPartLeather2Tooltip => Get<string>();
+        public string SelectedPartCloth1Tooltip => Get<string>();
+        public string SelectedPartCloth2Tooltip => Get<string>();
+        public string SelectedPartMetal1Tooltip => Get<string>();
+        public string SelectedPartMetal2Tooltip => Get<string>();
         public string PartPreviewLabel { get => Get<string>(); set => Set(value); }
         /// <summary>The worn part's number, drawn in the corner of its picture.</summary>
         public string PartPreviewNumber { get => Get<string>(); set => Set(value); }
@@ -302,6 +308,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 Set(false, $"SelectedPart{channel}Custom");
                 Set(false, $"SelectedPart{channel}Selected");
                 Set(string.Empty, $"SelectedPart{channel}Code");
+                Set("Uses the outfit color. Right-click to clear a part override.", $"SelectedPart{channel}Tooltip");
             }
             foreach (var (name, _, _) in BodyColorSwatches)
             {
@@ -393,7 +400,9 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 SyncSelectedPartSwatches();
                 var (options, _) = GetArmorPartBinding(part);
                 var slot = _selectedSlot;
-                var current = GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)part);
+                // A retained bare style shows as the list's bare option; the item keeps it until the player picks a part.
+                var current = DisplayedArmorStyle(part,
+                    GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)part));
                 SetBrowserSource(options?.Select(option => option.Value) ?? Array.Empty<int>(), current,
                     id => AppearancePreview.ArmorPartKey(body, slot, id),
                     id => id == 0 ? "None" : AppearancePartNames.Get(AppearancePreview.ArmorPartKey(body, slot, id), id.ToString()),
@@ -416,7 +425,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 SetBrowserSource(ids, CurrentPartId(), pictureKey,
                     id => _partIdToIndex.TryGetValue(id, out var index) && names != null && index < names.Count &&
                           names[index] != WeaponAppearanceBaseDefinition.DefaultPartName(id)
-                        ? names[index]
+                        ? AppearancePartNames.TileName(names[index])
                         : AppearancePartNames.Get(pictureKey(id), id.ToString()),
                     SelectPartFromBrowser, frontOnly: true);
             }
@@ -521,6 +530,11 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 Geometry = fitted;
         }
 
+        private int DisplayedArmorStyle(AppearanceArmor part, int style) =>
+            _armorAppearances.TryGetValue(GetAppearanceType(_target), out var definition)
+                ? ArmorAppearanceCatalog.DisplayedStyle(definition, part, style)
+                : style;
+
         // ---------------- body map ----------------
         private void RefreshBodyMap()
         {
@@ -558,7 +572,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 {
                     var part = AppearancePreview.ToArmorPart(slot);
                     key = GetIsObjectValid(chest)
-                        ? AppearancePreview.ArmorPartKey(body, slot, GetItemAppearance(chest, ItemAppearanceType.ArmorModel, (int)part))
+                        ? AppearancePreview.ArmorPartKey(body, slot, DisplayedArmorStyle(part,
+                            GetItemAppearance(chest, ItemAppearanceType.ArmorModel, (int)part)))
                         : string.Empty;
                 }
                 SetIfChanged($"Map{slot}Image", AppearancePreview.Picture(key, view));
@@ -692,7 +707,11 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             Set(region, $"SelectedPart{channel}Region");
             Set(Get<GuiColor>(source + "Tint") ?? new GuiColor(0, 0, 0), $"SelectedPart{channel}Tint");
             SetIfChanged($"SelectedPart{channel}Custom", custom);
-            SetIfChanged($"SelectedPart{channel}Code", SwatchCode(region, custom));
+            var code = SwatchCode(region, custom);
+            SetIfChanged($"SelectedPart{channel}Code", code);
+            SetIfChanged($"SelectedPart{channel}Tooltip", string.IsNullOrEmpty(code)
+                ? "Uses the outfit color. Right-click to clear a part override."
+                : $"{code}. Colors only this part. Right-click to use the outfit color.");
         }
 
         private void SyncSelectedPartSelection()
@@ -824,6 +843,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 PaletteSelectionPoints = list;
             }
             SetIfChanged(nameof(IsPaletteSelectionVisible), points.Length > 0);
+            RefreshEquipmentColorSwatches();
         }
     }
 }

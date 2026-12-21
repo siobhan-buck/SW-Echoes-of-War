@@ -1,3 +1,4 @@
+using System.Linq;
 using SWLOR.Game.Server.Core;
 using SWLOR.Game.Server.Entity;
 using SWLOR.Game.Server.Feature.StatusEffectDefinition;
@@ -50,24 +51,21 @@ namespace SWLOR.Game.Server.Service
 
             StatusEffect.ClearStatusEffectsOnDeath(player);
 
-            if (GetIsPC(hostile) && !GetIsDM(hostile) && !GetIsDMPossessed(hostile))
+            // Only a subdual revives on the spot. Every other death, a lethal kill by another
+            // player included, leaves the player dead with the respawn panel.
+            if (IsSubdualDeath(hostile))
             {
-                var hostilePlayerId = GetObjectUUID(hostile);
-                var dbHostilePlayer = DB.Get<Player>(hostilePlayerId);
-                if (dbHostilePlayer != null && dbHostilePlayer.Settings.IsSubdualModeEnabled)
-                {
-                    if (CombatRecorder.IsRecording)
-                        CombatRecorder.RecordSubdual(player, hostile);
-                    SendMessageToPC(player, "You have been subdued.");
-                    Messaging.SendMessageNearbyToPlayers(
-                        player,
-                        receiver => $"{PlayerName.GetDisplayName(receiver, player)} has been subdued by {PlayerName.GetDisplayName(receiver, hostile)}.");
-                    ApplyEffectToObject(DurationType.Instant, EffectResurrection(), player);
-                    Feature.PlayerTemporaryEffects.RestoreGhostAfterRevive(player);
-                    DelayCommand(0.1f, () => Ability.ReapplyAuraEffectsForCreature(player));
-                    StatusEffect.ApplyStatusEffect(player, player, typeof(KnockdownStatusEffect), 60f);
-                    StatusEffect.ApplyStatusEffect(player, player, typeof(SubdualPenaltyStatusEffect), 300f);
-                }
+                if (CombatRecorder.IsRecording)
+                    CombatRecorder.RecordSubdual(player, hostile);
+                SendMessageToPC(player, "You have been subdued.");
+                Messaging.SendMessageNearbyToPlayers(
+                    player,
+                    receiver => $"{PlayerName.GetDisplayName(receiver, player)} has been subdued by {PlayerName.GetDisplayName(receiver, hostile)}.");
+                ApplyEffectToObject(DurationType.Instant, EffectResurrection(), player);
+                Feature.PlayerTemporaryEffects.RestoreGhostAfterRevive(player);
+                DelayCommand(0.1f, () => Ability.ReapplyAuraEffectsForCreature(player));
+                StatusEffect.ApplyStatusEffect(player, player, typeof(KnockdownStatusEffect), 60f);
+                StatusEffect.ApplyStatusEffect(player, player, typeof(SubdualPenaltyStatusEffect), 300f);
             }
             else
             {
@@ -76,6 +74,33 @@ namespace SWLOR.Game.Server.Service
 
                 WriteAudit(player);
             }
+        }
+
+        private static bool IsSubdualDeath(uint hostile)
+        {
+            var hostileIsPlayer = GetIsPC(hostile);
+            var hostileIsDM = GetIsDM(hostile) || GetIsDMPossessed(hostile);
+            var dbHostilePlayer = hostileIsPlayer && !hostileIsDM
+                ? DB.Get<Player>(GetObjectUUID(hostile))
+                : null;
+
+            return IsSubdualDeath(hostileIsPlayer, hostileIsDM, dbHostilePlayer);
+        }
+
+        /// <summary>
+        /// Whether a player's death is a subdual: the killer is a player, not a DM, whose subdual
+        /// mode is on. A subdued player is revived where they fell; any other death, including a
+        /// lethal kill by another player, shows the respawn panel.
+        /// </summary>
+        /// <param name="hostileIsPlayer">Whether the killer is player-controlled.</param>
+        /// <param name="hostileIsDM">Whether the killer is a DM or a DM-possessed creature.</param>
+        /// <param name="dbHostilePlayer">The killer's player record. May be null.</param>
+        /// <returns>true if the death is a subdual, false if the player stays dead.</returns>
+        public static bool IsSubdualDeath(bool hostileIsPlayer, bool hostileIsDM, Player dbHostilePlayer)
+        {
+            return hostileIsPlayer &&
+                   !hostileIsDM &&
+                   dbHostilePlayer?.Settings?.IsSubdualModeEnabled == true;
         }
 
         /// <summary>

@@ -42,12 +42,13 @@ One line per guide. Rule guides are required reading before working in their are
 ## Content pipelines
 
 - [BlasterModelImport.md](BlasterModelImport.md) and [RifleModelImport.md](RifleModelImport.md): weapon model import and fitting.
+- [WeaponHandFit.md](WeaponHandFit.md): how a held pistol or rifle is seated in each body's hand; deriving and reviewing a move without the client.
 - [TintMapRendering.md](TintMapRendering.md): tint material rendering.
 - [MimicryBalance.md](MimicryBalance.md): the Mimicry technique balance model.
 
 ## Plans, audits, and data
 
-- [PlayerRecognitionAndDisguisesPlan.md](PlayerRecognitionAndDisguisesPlan.md), [BeastMutationExpansionPlan.md](BeastMutationExpansionPlan.md), [VelesTradeConcourse.md](VelesTradeConcourse.md), [SkillRankLimitsPlan.md](SkillRankLimitsPlan.md): feature plans.
+- [PlayerRecognitionAndDisguisesPlan.md](PlayerRecognitionAndDisguisesPlan.md), [BeastMutationExpansionPlan.md](BeastMutationExpansionPlan.md), [VelesTradeConcourse.md](VelesTradeConcourse.md): feature plans.
 - [WeatherAreaAudit.md](WeatherAreaAudit.md): per-area weather audit.
 - [GameplayIconManifest.csv](GameplayIconManifest.csv), [CombatUpgradeBiblePerkManifest.csv](CombatUpgradeBiblePerkManifest.csv), [PlayerMessageAudit.json](PlayerMessageAudit.json): data read by tools and tests.
 

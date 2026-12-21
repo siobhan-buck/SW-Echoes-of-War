@@ -831,6 +831,22 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             set => Set(value);
         }
 
+        private static readonly AppearanceArmor[] EditedArmorParts =
+        {
+            AppearanceArmor.Neck, AppearanceArmor.Torso, AppearanceArmor.Belt, AppearanceArmor.Pelvis,
+            AppearanceArmor.LeftShoulder, AppearanceArmor.LeftBicep, AppearanceArmor.LeftForearm, AppearanceArmor.LeftHand,
+            AppearanceArmor.LeftThigh, AppearanceArmor.LeftShin, AppearanceArmor.LeftFoot,
+            AppearanceArmor.RightShoulder, AppearanceArmor.RightBicep, AppearanceArmor.RightForearm, AppearanceArmor.RightHand,
+            AppearanceArmor.RightThigh, AppearanceArmor.RightShin, AppearanceArmor.RightFoot, AppearanceArmor.Robe,
+        };
+
+        private bool AllowsArmorParts(uint item)
+        {
+            var definition = _armorAppearances[GetAppearanceType(_target)];
+            return EditedArmorParts.All(part => ArmorAppearanceCatalog.AcceptsSavedStyle(definition, part,
+                GetItemAppearance(item, ItemAppearanceType.ArmorModel, (int)part)));
+        }
+
         private bool IsValidItem()
         {
             // Treated as a valid item if we're not in the item customization page.
@@ -849,38 +865,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
             // Armors must have parts that are publicly available.
             // If any single part ID is not in the list of available parts, the entire outfit cannot be edited.
-            if (SelectedItemTypeIndex == 0)
-            {
-                var appearanceType = GetAppearanceType(_target);
-
-                if (!_armorAppearances[appearanceType].Neck.Prepend(0).Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.Neck)) ||
-                    !_armorAppearances[appearanceType].Torso.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.Torso)) ||
-                    !_armorAppearances[appearanceType].Belt.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.Belt)) ||
-                    !_armorAppearances[appearanceType].Pelvis.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.Pelvis)) ||
-
-                    !_armorAppearances[appearanceType].Shoulder.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftShoulder)) ||
-                    !_armorAppearances[appearanceType].Bicep.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftBicep)) ||
-                    !_armorAppearances[appearanceType].Forearm.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftForearm)) ||
-                    !_armorAppearances[appearanceType].Hand.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftHand)) ||
-
-                    !_armorAppearances[appearanceType].Thigh.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftThigh)) ||
-                    !_armorAppearances[appearanceType].Shin.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftShin)) ||
-                    !_armorAppearances[appearanceType].Foot.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.LeftFoot)) ||
-
-                    !_armorAppearances[appearanceType].Shoulder.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightShoulder)) ||
-                    !_armorAppearances[appearanceType].Bicep.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightBicep)) ||
-                    !_armorAppearances[appearanceType].Forearm.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightForearm)) ||
-                    !_armorAppearances[appearanceType].Hand.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightHand)) ||
-
-                    !_armorAppearances[appearanceType].Thigh.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightThigh)) ||
-                    !_armorAppearances[appearanceType].Shin.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightShin)) ||
-                    !_armorAppearances[appearanceType].Foot.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.RightFoot)) ||
-
-                    !_armorAppearances[appearanceType].Robe.Contains(GetItemAppearance(GetItem(), ItemAppearanceType.ArmorModel, (int)AppearanceArmor.Robe)))
-                {
-                    return false;
-                }
-            }
+            if (SelectedItemTypeIndex == 0 && !AllowsArmorParts(item))
+                return false;
 
             // Helmets and cloaks must use a model offered for the wearer's appearance.
             if (SelectedItemTypeIndex == 1 || SelectedItemTypeIndex == 2) // 1 = Helmet, 2 = Cloak
@@ -912,19 +898,12 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 }
                 else
                 {
-                    var topId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Top);
-                    var middleId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Middle);
-                    var bottomId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Bottom);
-                    var topColor = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Top);
-                    var middleColor = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Middle);
-                    var bottomColor = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Bottom);
-
-                    var topPartId = topId + topColor * 100;
-                    var middlePartId = middleId + middleColor * 100;
-                    var bottomPartId = bottomId + bottomColor * 100;
-
-                    if (!AllowsWeaponParts(appearance, topPartId, middlePartId, bottomPartId))
-                        return false;
+                    // A part missing from the shared list is accepted as this weapon's own part.
+                    foreach (var part in new[] { AppearanceWeapon.Top, AppearanceWeapon.Middle, AppearanceWeapon.Bottom })
+                    {
+                        if (!GetWeaponPartOptions(item, appearance, part).Contains(GetWeaponPartId(item, part)))
+                            return false;
+                    }
                 }
             }
 
@@ -938,10 +917,26 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             return !isCursed && (!isPlot || TrainingSaberCatalog.IsTrainingSaber(itemType, resref));
         }
 
-        private static bool AllowsWeaponParts(IWeaponAppearanceDefinition appearance, int top, int middle, int bottom)
+        private static int GetWeaponPartId(uint item, AppearanceWeapon part) =>
+            GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)part) * 100 +
+            GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)part);
+
+        // The shared parts for the weapon type. A type that keeps its own parts adds the part this weapon came
+        // with when the shared list lacks it; other types refuse such a weapon.
+        private static int[] GetWeaponPartOptions(uint item, IWeaponAppearanceDefinition appearance, AppearanceWeapon part)
         {
-            return appearance.TopParts.Contains(top) && appearance.MiddleParts.Contains(middle) &&
-                   appearance.BottomParts.Contains(bottom);
+            var shared = part switch
+            {
+                AppearanceWeapon.Top => appearance.TopParts,
+                AppearanceWeapon.Middle => appearance.MiddleParts,
+                AppearanceWeapon.Bottom => appearance.BottomParts,
+                _ => throw new ArgumentOutOfRangeException(nameof(part))
+            };
+            if (!appearance.KeepsOwnParts)
+                return shared;
+
+            var original = WeaponOriginalParts.Remember(item, part, GetWeaponPartId(item, part), shared);
+            return WeaponOriginalParts.GetOptions(shared, original);
         }
 
         private void ToggleItemEquippedFlags()
@@ -967,6 +962,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _hasTintComponentDraft = false;
             _tintComponentApply = null;
             _tintComponentCorrection = null;
+            _tintPickerHue = null;
             _tintEditGeneration++;
             _armorBindingGeneration++;
             _armorClientBindingsWatched = false;
@@ -999,6 +995,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             IsAppearanceSelected = true;
             IsEquipmentSelected = false;
             IsSettingsSelected = false;
+            IsOutfitsSelected = false;
             IsColorPickerVisible = true;
             IsCopyEnabled = true;
             IsCustomTintAvailable = false;
@@ -1174,6 +1171,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             bool synchronizeComponents = true)
         {
             CancelTintPickerGesture();
+            LoadTintPickerHue(color);
             SynchronizeTintControlBindings(() =>
             {
                 _loadingTintColor = true;
@@ -1261,6 +1259,8 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
         {
             var payload = NuiGetEventPayload();
             var button = JsonGetInt(JsonObjectGet(payload, "mouse_btn"));
+            if ((NuiMouseButton)button == NuiMouseButton.Left)
+                PrepareTintPickerGesture(JsonGetFloat(JsonObjectGet(JsonObjectGet(payload, "mouse_pos"), "x")));
             BeginTintPickerGesture((NuiMouseButton)button,
                 (NuiMouseButton)button == NuiMouseButton.Left ? CaptureTintColorEdit() : null);
         };
@@ -1315,15 +1315,18 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
         {
             var payload = NuiGetEventPayload();
             var button = JsonGetInt(JsonObjectGet(payload, "mouse_btn"));
-            ReleaseTintPickerGesture((NuiMouseButton)button);
+            ReleaseTintPickerGesture((NuiMouseButton)button,
+                JsonGetFloat(JsonObjectGet(JsonObjectGet(payload, "mouse_pos"), "y")));
         };
 
-        private void ReleaseTintPickerGesture(NuiMouseButton button)
+        private void ReleaseTintPickerGesture(NuiMouseButton button, float? releaseY = null)
         {
             if (button != NuiMouseButton.Left || !_tintPickerActive)
                 return;
 
             FlushPendingPickerColor();
+            if (releaseY is { } y)
+                ReleaseTintPickerHueBar(y);
             CancelTintPickerGesture();
         }
 
@@ -1335,6 +1338,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             _tintPickerApply = null;
             _pendingPickerColor = null;
             _pendingPickerApply = null;
+            EndTintPickerHueGesture();
         }
 
         private void FlushPendingPickerColor()
@@ -1343,8 +1347,13 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             var apply = _pendingPickerApply;
             _pendingPickerColor = null;
             _pendingPickerApply = null;
-            if (color != null && apply != null)
-                ApplyCustomTintColor(color, synchronizeComponents: true, synchronizePicker: false, capturedEdit: apply);
+            if (color == null || apply == null)
+                return;
+
+            var resolved = ResolveTintPickerColor(color);
+            ApplyCustomTintColor(resolved, synchronizeComponents: true, synchronizePicker: false, capturedEdit: apply);
+            if (!ReferenceEquals(resolved, color))
+                PublishTintPickerColor(resolved);
         }
 
         private void SynchronizeCustomTintComponents(GuiColor color)
@@ -2099,8 +2108,6 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             }
             else if (SelectedItemTypeIndex == 3 || SelectedItemTypeIndex == 4) // 3 = Weapon (Main Hand), 4 = Weapon (Off Hand)
             {
-                int offset;
-
                 if (_weaponAppearances[type].IsSimple)
                 {
                     partIds = _weaponAppearances[type].SimpleParts;
@@ -2108,28 +2115,15 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 }
                 else
                 {
-                    switch (SelectedPartCategoryIndex)
+                    var weaponPart = SelectedPartCategoryIndex switch
                     {
-                        case 0: // 0 = Top
-                            partIds = _weaponAppearances[type].TopParts;
-                            selectedPartId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Top);
-                            offset = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Top);
-                            break;
-                        case 1: // 1 = Middle
-                            partIds = _weaponAppearances[type].MiddleParts;
-                            selectedPartId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Middle);
-                            offset = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Middle);
-                            break;
-                        case 2: // 2 = Bottom
-                            partIds = _weaponAppearances[type].BottomParts;
-                            selectedPartId = GetItemAppearance(item, ItemAppearanceType.WeaponModel, (int)AppearanceWeapon.Bottom);
-                            offset = GetItemAppearance(item, ItemAppearanceType.WeaponColor, (int)AppearanceWeapon.Bottom);
-                            break;
-                        default:
-                            throw new ArgumentOutOfRangeException(nameof(SelectedPartIndex));
-                    }
-
-                    selectedPartId = offset * 100 + selectedPartId;
+                        0 => AppearanceWeapon.Top,
+                        1 => AppearanceWeapon.Middle,
+                        2 => AppearanceWeapon.Bottom,
+                        _ => throw new ArgumentOutOfRangeException(nameof(SelectedPartIndex))
+                    };
+                    partIds = GetWeaponPartOptions(item, _weaponAppearances[type], weaponPart);
+                    selectedPartId = GetWeaponPartId(item, weaponPart);
                 }
             }
             else
@@ -2652,36 +2646,21 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             }
             else if (SelectedItemTypeIndex == 3 || SelectedItemTypeIndex == 4) // 3 = Weapon (Main Hand), 4 = Weapon (Off Hand)
             {
-                int color;
-                int partId;
-
                 if (_weaponAppearances[itemType].IsSimple)
                 {
-                    partId = _weaponAppearances[itemType].SimpleParts[SelectedPartIndex];
-                    ModifyItemPart((int)ItemAppearanceType.SimpleModel, partId);
+                    ModifyItemPart((int)ItemAppearanceType.SimpleModel, _weaponAppearances[itemType].SimpleParts[SelectedPartIndex]);
                 }
                 else
                 {
-                    switch (SelectedPartCategoryIndex)
+                    var weaponPart = SelectedPartCategoryIndex switch
                     {
-                        case 0: // Top
-                            color = _weaponAppearances[itemType].TopParts[SelectedPartIndex] / 100;
-                            partId = _weaponAppearances[itemType].TopParts[SelectedPartIndex] % 100;
-                            ModifyItemPart((int)AppearanceWeapon.Top, partId, color);
-                            break;
-                        case 1: // Middle
-                            color = _weaponAppearances[itemType].MiddleParts[SelectedPartIndex] / 100;
-                            partId = _weaponAppearances[itemType].MiddleParts[SelectedPartIndex] % 100;
-                            ModifyItemPart((int)AppearanceWeapon.Middle, partId, color);
-                            break;
-                        case 2: // Bottom
-                            color = _weaponAppearances[itemType].BottomParts[SelectedPartIndex] / 100;
-                            partId = _weaponAppearances[itemType].BottomParts[SelectedPartIndex] % 100;
-                            ModifyItemPart((int)AppearanceWeapon.Bottom, partId, color);
-                            break;
-                        default:
-                            throw new ArgumentOutOfRangeException(nameof(SelectedPartIndex));
-                    }
+                        0 => AppearanceWeapon.Top,
+                        1 => AppearanceWeapon.Middle,
+                        2 => AppearanceWeapon.Bottom,
+                        _ => throw new ArgumentOutOfRangeException(nameof(SelectedPartIndex))
+                    };
+                    var selected = GetWeaponPartOptions(item, _weaponAppearances[itemType], weaponPart)[SelectedPartIndex];
+                    ModifyItemPart((int)weaponPart, selected % 100, selected / 100);
                 }
             }
         }
@@ -3090,7 +3069,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
             {
                 foreach (var (channel, detail) in regions)
                 {
-                    GetType().GetProperty(detail.PropertyName)?.SetValue(this, BuildColorRegion(target, channel));
+                    SetColorRegion(target, channel, detail.PropertyName);
                     UpdateColorSwatch(target, channel, detail.PropertyName);
                 }
             }
@@ -3105,13 +3084,19 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 if (_colorTarget != ColorTarget.Global && target != _colorTarget)
                     continue;
                 var detail = regions[_selectedColorChannel];
-                var region = BuildColorRegion(target, _selectedColorChannel);
-                var previous = Get<GuiRectangle>(detail.PropertyName);
-                if (previous == null || previous.X != region.X || previous.Y != region.Y ||
-                    previous.Width != region.Width || previous.Height != region.Height)
-                    GetType().GetProperty(detail.PropertyName)?.SetValue(this, region);
+                SetColorRegion(target, _selectedColorChannel, detail.PropertyName);
                 UpdateColorSwatch(target, _selectedColorChannel, detail.PropertyName);
             }
+        }
+
+        // Sending an unchanged region costs a bind; a full refresh would resend all 120.
+        private void SetColorRegion(ColorTarget target, AppearanceArmorColor channel, string propertyName)
+        {
+            var region = BuildColorRegion(target, channel);
+            var previous = Get<GuiRectangle>(propertyName);
+            if (previous == null || previous.X != region.X || previous.Y != region.Y ||
+                previous.Width != region.Width || previous.Height != region.Height)
+                GetType().GetProperty(propertyName)?.SetValue(this, region);
         }
 
         private void UpdateTargetedColor()

@@ -424,7 +424,6 @@ namespace SWLOR.Game.Server.Service
         public static void SelectTarget()
         {
             var player = OBJECT_SELF;
-            var position = GetPosition(player);
 
             if (!IsPlayerInSpaceMode(player)) return;
             EventsPlugin.SkipEvent();
@@ -440,7 +439,7 @@ namespace SWLOR.Game.Server.Service
             // Targeted the same object - remove it.
             if (currentTarget == target)
             {
-                PlayerPlugin.ShowVisualEffect(player, (int)VisualEffect.Vfx_UI_Cancel, 1f, position, Vector3.Zero, Vector3.Zero);
+                PlayerPlugin.PlaySound(player, ShipSound.TargetCancel, target);
                 ClearCurrentTarget(player);
             }
             // Targeted something new. Remove existing target and pick the new one.
@@ -448,7 +447,7 @@ namespace SWLOR.Game.Server.Service
             {
                 ClearCurrentTarget(player);
                 SetCurrentTarget(player, target);
-                PlayerPlugin.ShowVisualEffect(player, (int)VisualEffect.Vfx_UI_Select, 1f, position, Vector3.Zero, Vector3.Zero);
+                PlayerPlugin.PlaySound(player, ShipSound.TargetSelect, target);
             }
         }
 
@@ -900,20 +899,29 @@ namespace SWLOR.Game.Server.Service
         /// When a player enters the module, if they were piloting a ship, send them to the instance.
         /// Note that if the server rebooted since they logged off, the normal persistent locations script
         /// will take over and send them to the last dock they were at.
+        /// A player who is no longer piloting (for example, their ship was destroyed) or whose ship
+        /// interior is gone keeps their normal location instead.
         /// </summary>
         public static void WarpPlayerInsideShip(uint player)
         {
+            var wasPiloting = IsPlayerInSpaceMode(player);
             ExitSpaceMode(player);
             Ability.ReapplyPlayerAuraAOE(player);
 
-            if (!GetLocalBool(player, "SPACE_INSTANCE_LOCATION_SET"))
-                return;
-
+            var hasReturnLocation = GetLocalBool(player, "SPACE_INSTANCE_LOCATION_SET");
             var location = GetLocalLocation(player, "SPACE_INSTANCE_LOCATION");
+            ClearPilotReturnLocation(player);
+
+            if (!wasPiloting || !hasReturnLocation || !GetIsObjectValid(GetAreaFromLocation(location)))
+                return;
 
             AssignCommand(player, () => ClearAllActions());
             AssignCommand(player, () => ActionJumpToLocation(location));
+        }
 
+        /// <summary>Forgets the pilot seat a player returns to when they leave space.</summary>
+        private static void ClearPilotReturnLocation(uint player)
+        {
             DeleteLocalLocation(player, "SPACE_INSTANCE_LOCATION");
             DeleteLocalBool(player, "SPACE_INSTANCE_LOCATION_SET");
         }
@@ -1331,6 +1339,16 @@ namespace SWLOR.Game.Server.Service
             }
 
             var (target, targetShipStatus) = GetCurrentTarget(activator);
+            // Modules that act on their user's own ship treat a target they cannot act on as no target.
+            if (shipModuleDetails.FallsBackToOwnShip &&
+                GetIsObjectValid(target) &&
+                (targetShipStatus == null ||
+                 shipModuleDetails.ValidTargetTypes.Count > 0 && !shipModuleDetails.ValidTargetTypes.Contains(GetObjectType(target))))
+            {
+                target = OBJECT_INVALID;
+                targetShipStatus = null;
+            }
+
             // Check for valid object type if the ship module requires it.
             if (shipModuleDetails.ValidTargetTypes.Count > 0 &&
                 !shipModuleDetails.ValidTargetTypes.Contains(GetObjectType(target)) &&
@@ -1349,7 +1367,10 @@ namespace SWLOR.Game.Server.Service
 
             // Check to ensure activator is within maximum distance.
             var maxDistance = shipModuleDetails.ModuleMaxDistanceAction == null ? 10f : shipModuleDetails.ModuleMaxDistanceAction(activator, activatorShipStatus, target, targetShipStatus, shipModule.ModuleBonus);
-            if (GetIsPC(activator) && GetDistanceBetween(activator, target) > maxDistance)
+            var targetIsEnemy = GetIsObjectValid(target) && GetIsEnemy(target, activator);
+            if (GetIsPC(activator) &&
+                shipModuleDetails.RequiresTargetInRange(targetIsEnemy) &&
+                GetDistanceBetween(activator, target) > maxDistance)
             {
                 SendMessageToPC(activator, $"Target is too far away. Maximum distance: {maxDistance} meters.");
                 return;
@@ -1633,7 +1654,7 @@ namespace SWLOR.Game.Server.Service
                 var targetPlayerId = GetObjectUUID(creature);
                 var dbTargetPlayer = DB.Get<Player>(targetPlayerId);
 
-                if (dbTargetPlayer.ActiveShipId == Guid.Empty.ToString())
+                if (string.IsNullOrEmpty(dbTargetPlayer?.ActiveShipId) || dbTargetPlayer.ActiveShipId == Guid.Empty.ToString())
                     return null;
 
                 var dbPlayerShip = DB.Get<PlayerShip>(dbTargetPlayer.ActiveShipId);
@@ -1826,7 +1847,7 @@ namespace SWLOR.Game.Server.Service
                 targetShipStatus.Shield -= remainingDamage;
                 remainingDamage = 0;
                 ApplyEffectToObject(DurationType.Temporary, EffectVisualEffect(VisualEffect.Vfx_Dur_Aura_Pulse_Cyan_Blue), target, 1.0f);
-                ApplyEffectToObject(DurationType.Instant, EffectVisualEffect(VisualEffect.Vfx_Ship_Deflect), target);
+                ShipSound.Play(target, ShipSound.Deflect);
             }
             else
             {
@@ -1839,7 +1860,7 @@ namespace SWLOR.Game.Server.Service
             if (remainingDamage > 0)
             {
                 targetShipStatus.Hull -= remainingDamage;
-                ApplyEffectToObject(DurationType.Instant, EffectVisualEffect(VisualEffect.Vfx_Ship_Explosion), target);
+                ShipSound.Play(target, ShipSound.Explosion);
             }
 
             // Safety clamping
@@ -1873,8 +1894,7 @@ namespace SWLOR.Game.Server.Service
 
                     if (Property.TryGetLoadedInstance(dbPlayerShip.PropertyId, out var instance))
                     {
-                        var location = Location(instance.Area, Vector3.Zero, 0.0f);
-                        ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(VisualEffect.Vfx_ShakeScreen), location);
+                        ShipSound.PlayForCrew(instance.Players, ShipSound.InteriorImpact);
                     }
 
                     dbPlayerShip.Status.Shield = targetShipStatus.Shield;
@@ -1922,7 +1942,7 @@ namespace SWLOR.Game.Server.Service
             if (targetShipStatus.Hull > 0)
             {
                 targetShipStatus.Hull -= amount;
-                ApplyEffectToObject(DurationType.Instant, EffectVisualEffect(VisualEffect.Vfx_Ship_Explosion), target);
+                ShipSound.Play(target, ShipSound.Explosion);
             }
 
             // Safety clamping
@@ -1946,8 +1966,7 @@ namespace SWLOR.Game.Server.Service
 
                     if (Property.TryGetLoadedInstance(dbPlayerShip.PropertyId, out var instance))
                     {
-                        var location = Location(instance.Area, Vector3.Zero, 0.0f);
-                        ApplyEffectAtLocation(DurationType.Instant, EffectVisualEffect(VisualEffect.Vfx_ShakeScreen), location);
+                        ShipSound.PlayForCrew(instance.Players, ShipSound.InteriorImpact);
                     }
 
                     dbPlayerShip.Status.Shield = targetShipStatus.Shield;
@@ -2072,6 +2091,7 @@ namespace SWLOR.Game.Server.Service
                 }
 
                 _shipClones.Remove(dbPlayer.ActiveShipId);
+                ClearPilotReturnLocation(creature);
                 ClearShipModuleRecasts(creature, dbPlayer);
                 dbPlayer.ActiveShipId = Guid.Empty.ToString();
 

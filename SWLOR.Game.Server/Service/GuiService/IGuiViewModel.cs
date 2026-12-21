@@ -39,6 +39,13 @@ namespace SWLOR.Game.Server.Service.GuiService
         void UpdatePropertyFromClient(string propertyName);
 
         /// <summary>
+        /// Moves the window to the object the client now controls when the object it was opened on no longer exists,
+        /// such as a creature a DM possessed that was destroyed while the window stayed on the DM's screen.
+        /// </summary>
+        /// <param name="eventPlayer">The object the client controls, from the NUI event.</param>
+        void FollowClientIfTargetDestroyed(uint eventPlayer);
+
+        /// <summary>
         /// Changes an element's layout to a different partial view.
         /// The partial view must be defined within the window's definition.
         /// Only groups may be targeted with this method.
@@ -46,6 +53,17 @@ namespace SWLOR.Game.Server.Service.GuiService
         /// <param name="elementId">The element Id of the element to target.</param>
         /// <param name="partialName">The new partial to display.</param>
         void ChangePartialView(string elementId, string partialName);
+
+        /// <summary>
+        /// Records that the player pressed a control in this window.
+        /// Layout changes wait for the release (see <see cref="GuiPressLayoutHold"/>).
+        /// </summary>
+        void OnPointerPressed();
+
+        /// <summary>
+        /// Records that the player released the press and sends any layout change held during it.
+        /// </summary>
+        void OnPointerReleased();
 
         /// <summary>
         /// Retrieves the text used by the modal partial view.

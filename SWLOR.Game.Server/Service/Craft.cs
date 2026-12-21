@@ -337,14 +337,15 @@ namespace SWLOR.Game.Server.Service
                 : Skill.GetDeltaXP(recipe.Level - skillRank);
         }
 
-        private static string CheckRecipeSkillRequirement(uint player, RecipeDetail recipe)
+        private static string CheckRecipeSkillRequirement(Player dbPlayer, RecipeDetail recipe)
         {
+            if (dbPlayer == null)
+                return "A player character is required to craft.";
+
             var requiredRank = GetRequiredSkillRankForRecipe(recipe);
             if (requiredRank <= 0)
                 return string.Empty;
 
-            var playerId = GetObjectUUID(player);
-            var dbPlayer = DB.Get<Player>(playerId);
             var skillRank = dbPlayer.Skills.TryGetValue(recipe.Skill, out var skill)
                 ? skill.Rank
                 : 0;
@@ -405,6 +406,7 @@ namespace SWLOR.Game.Server.Service
         public static (GuiBindingList<string>, GuiBindingList<GuiColor>) BuildRecipeDetail(uint player, RecipeType recipe, BlueprintDetail blueprint)
         {
             var detail = GetRecipe(recipe);
+            var dbPlayer = DB.Get<Player>(GetObjectUUID(player));
             var recipeDetails = new GuiBindingList<string>();
             var recipeDetailColors = new GuiBindingList<GuiColor>();
 
@@ -425,7 +427,7 @@ namespace SWLOR.Game.Server.Service
 
             var requiredSkillRank = GetRequiredSkillRankForRecipe(detail);
             recipeDetails.Add($"{Skill.GetSkillDetails(detail.Skill).Name} rank {requiredSkillRank}");
-            recipeDetailColors.Add(string.IsNullOrWhiteSpace(CheckRecipeSkillRequirement(player, detail))
+            recipeDetailColors.Add(string.IsNullOrWhiteSpace(CheckRecipeSkillRequirement(dbPlayer, detail))
                 ? GuiColor.Green
                 : GuiColor.Red);
 
@@ -438,7 +440,7 @@ namespace SWLOR.Game.Server.Service
             foreach (var req in detail.Requirements)
             {
                 recipeDetails.Add(req.RequirementText);
-                recipeDetailColors.Add(string.IsNullOrWhiteSpace(req.CheckRequirements(player))
+                recipeDetailColors.Add(dbPlayer != null && string.IsNullOrWhiteSpace(req.CheckRequirements(player))
                     ? GuiColor.Green
                     : GuiColor.Red);
             }
@@ -528,7 +530,8 @@ namespace SWLOR.Game.Server.Service
         public static bool CanPlayerCraftRecipe(uint player, RecipeType recipeType)
         {
             var recipe = GetRecipe(recipeType);
-            if (!string.IsNullOrWhiteSpace(CheckRecipeSkillRequirement(player, recipe)))
+            var dbPlayer = DB.Get<Player>(GetObjectUUID(player));
+            if (!string.IsNullOrWhiteSpace(CheckRecipeSkillRequirement(dbPlayer, recipe)))
                 return false;
 
             if (recipe.Requirements.Count <= 0) return true;
@@ -936,6 +939,52 @@ namespace SWLOR.Game.Server.Service
             ip = ItemPropertyPlugin.PackIP(unpacked);
 
             BiowareXP2.IPSafeAddItemProperty(item, ip, 0.0f, AddItemPropertyPolicy.IgnoreExisting, false, false);
+        }
+
+        /// <summary>
+        /// Merges a crafted property into a list of properties by the rules <see cref="ApplyCraftedItemProperty"/> applies to an item:
+        /// a property of the same type (and subtype, when the incoming one has one) is summed into one, a weapon keeps one damage type,
+        /// and Force is never a weapon damage type. Working on a list lets a craft settle every property before any of them reaches
+        /// the item, so the item never has a property removed and re-added: a removal is not committed to the item's saved property
+        /// list until later, so a serialized form or copy taken in the same script would still carry the pre-merge property.
+        /// </summary>
+        public static void MergeCraftedItemProperty(List<ItemProperty> properties, ItemProperty ip)
+        {
+            var type = GetItemPropertyType(ip);
+            var subType = GetItemPropertySubType(ip);
+
+            if (type == ItemPropertyType.WeaponDamageType)
+            {
+                if (subType == (int)CombatDamageType.Force)
+                    return;
+
+                var damageTypes = properties.Where(property => GetItemPropertyType(property) == ItemPropertyType.WeaponDamageType).ToList();
+                var keepExisting = damageTypes.Count > 0 &&
+                                   GetItemPropertySubType(damageTypes[0]) != subType &&
+                                   Random.D100(1) <= 50;
+                if (keepExisting)
+                    return;
+
+                properties.RemoveAll(property => GetItemPropertyType(property) == ItemPropertyType.WeaponDamageType);
+                properties.Add(ip);
+                return;
+            }
+
+            // The same matching as ApplyCraftedItemProperty: judged off the incoming property's subtype.
+            var amount = GetItemPropertyCostTableValue(ip);
+            var matches = properties
+                .Where(property => GetItemPropertyType(property) == type &&
+                                   (subType == -1 || GetItemPropertySubType(property) == subType))
+                .ToList();
+            foreach (var match in matches)
+            {
+                amount += GetItemPropertyCostTableValue(match);
+                properties.Remove(match);
+            }
+
+            var unpacked = ItemPropertyPlugin.UnpackIP(ip);
+            unpacked.CostTableValue = amount;
+            properties.Add(ItemPropertyPlugin.PackIP(unpacked));
         }
 
         /// <summary>

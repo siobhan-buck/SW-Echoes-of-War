@@ -2,7 +2,7 @@
   "__data_type": "UTC ",
   "Appearance_Type": {
     "type": "word",
-    "value": 185
+    "value": 10281
   },
   "BodyBag": {
     "type": "byte",
@@ -594,6 +594,21 @@
         "Value": {
           "type": "cexostring",
           "value": "MUSIC_DISCS,1,1"
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "LOOT_TABLE_5"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 3
+        },
+        "Value": {
+          "type": "cexostring",
+          "value": "FNOTE_ESHAN_WOLF_ALPHA,10,1"
         }
       }
     ]

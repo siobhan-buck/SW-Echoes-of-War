@@ -90,9 +90,140 @@ public class ArmorPartAppearanceTests
 
         // Zero (the wearer's own body part) wins where offered; otherwise the first style the body renders.
         Assert.That(ArmorPartAppearance.GetRepairStyle(ArmorAppearanceCatalog.GetStyles(human, AppearanceArmor.LeftThigh), _ => true), Is.EqualTo(0));
-        Assert.That(ArmorPartAppearance.GetRepairStyle(ArmorAppearanceCatalog.GetStyles(human, AppearanceArmor.LeftShin), _ => true), Is.EqualTo(1));
+        Assert.That(ArmorPartAppearance.GetRepairStyle(ArmorAppearanceCatalog.GetStyles(human, AppearanceArmor.LeftShin), _ => true), Is.EqualTo(0));
+        Assert.That(ArmorPartAppearance.GetRepairStyle(ArmorAppearanceCatalog.GetStyles(droid, AppearanceArmor.Torso), _ => true), Is.EqualTo(0));
         Assert.That(ArmorPartAppearance.GetRepairStyle(new[] { 5, 7, 9 }, style => style == 7), Is.EqualTo(7));
     }
+
+    [Test]
+    public void CatalogsOfferNoShoulderOrBeltThatShowsNothing()
+    {
+        foreach (var (type, definition) in ArmorAppearanceCatalog.Definitions)
+        {
+            Assert.That(definition.Shoulder, Does.Not.Contain(1).And.Not.Contain(2).And.Contain(0), $"{type} shoulder");
+            Assert.That(definition.Belt, Does.Not.Contain(1).And.Not.Contain(2).And.Contain(0), $"{type} belt");
+        }
+    }
+
+    [TestCase(AppearanceArmor.LeftShoulder, "shol")]
+    [TestCase(AppearanceArmor.RightShoulder, "shor")]
+    [TestCase(AppearanceArmor.Belt, "belt")]
+    public void SavedShouldersAndBeltsAtStyleOneOrTwoRepairToNoPart(AppearanceArmor part, string model)
+    {
+        // The models exist, but the engine draws the wearer's own (empty) body part for these styles.
+        var models = new HashSet<string> { $"pfh0_{model}001", $"pfh0_{model}002" };
+        var human = ArmorAppearanceCatalog.Definitions[AppearanceType.Human];
+
+        foreach (var style in new[] { 1, 2 })
+        {
+            Assert.That(ArmorPartAppearance.IsRenderable("pfh0", part, style, _ => 0, models.Contains), Is.False);
+            var repairs = ArmorPartAppearance.PlanRepairs(human, 0, "pfh0",
+                saved => saved == part ? style : 0, _ => 0, models.Contains);
+            Assert.That(repairs, Is.EquivalentTo(new Dictionary<AppearanceArmor, int> { [part] = 0 }));
+        }
+    }
+
+    [TestCase(AppearanceArmor.Torso, "chest")]
+    [TestCase(AppearanceArmor.Pelvis, "pelvis")]
+    [TestCase(AppearanceArmor.LeftBicep, "bicepl")]
+    [TestCase(AppearanceArmor.LeftForearm, "forel")]
+    [TestCase(AppearanceArmor.LeftHand, "handl")]
+    [TestCase(AppearanceArmor.LeftThigh, "legl")]
+    [TestCase(AppearanceArmor.LeftShin, "shinl")]
+    [TestCase(AppearanceArmor.LeftFoot, "footl")]
+    public void SavedBareStylesAreNotRepaired(AppearanceArmor part, string model)
+    {
+        // Styles 1 and 2 show the wearer's own bare body part, so saved armor keeps them.
+        var models = new HashSet<string> { $"pfh0_{model}001", $"pfh0_{model}002" };
+        foreach (var definition in new[] { ArmorAppearanceCatalog.Definitions[AppearanceType.Human], ArmorAppearanceCatalog.Definitions[AppearanceType.Droid] })
+        foreach (var style in new[] { 1, 2 })
+        {
+            Assert.That(ArmorPartAppearance.PlanRepairs(definition, 0, "pfh0",
+                saved => saved == part ? style : 0, _ => 0, models.Contains), Is.Empty, $"{part} {style}");
+        }
+    }
+
+    [Test]
+    public void StylesOneAndTwoAreNeverOffered()
+    {
+        // Styles 1 and 2 add no armor part. Xisifer: drop them where 0 ("None") is offered, and every list
+        // offers None (EveryPlayableBodyOffersNoneOnEveryArmorPart).
+        foreach (var (type, definition) in ArmorAppearanceCatalog.Definitions)
+        foreach (var part in ArmorParts)
+        {
+            var styles = ArmorAppearanceCatalog.GetStyles(definition, part);
+            Assert.That(styles, Does.Not.Contain(1).And.Not.Contain(2), $"{type} {part}");
+        }
+    }
+
+    [Test]
+    public void NoCatalogOffersStyleTwo()
+    {
+        // Style 2 shows the wearer's own body part like 0 and 1, while its preview pictured another model.
+        foreach (var (type, definition) in ArmorAppearanceCatalog.Definitions)
+        foreach (var part in ArmorParts)
+        {
+            Assert.That(ArmorAppearanceCatalog.GetStyles(definition, part), Does.Not.Contain(2), $"{type} {part}");
+        }
+    }
+
+    [Test]
+    public void SavedBareStylesStayEditableOnBareSlotsOnly()
+    {
+        // Moving saved 1 or 2 would change how parts take dyes, so they stay and the editor still accepts
+        // them. Shoulders, belts and robes show nothing at 1 or 2 and are repaired instead.
+        foreach (var (type, definition) in ArmorAppearanceCatalog.Definitions)
+        foreach (var part in ArmorParts)
+        {
+            foreach (var style in new[] { 1, 2 })
+                Assert.That(ArmorAppearanceCatalog.AcceptsSavedStyle(definition, part, style), Is.EqualTo(BareSlots.Contains(part)),
+                    $"{type} {part} {style}");
+            foreach (var style in ArmorAppearanceCatalog.GetStyles(definition, part))
+                Assert.That(ArmorAppearanceCatalog.AcceptsSavedStyle(definition, part, style), Is.True, $"{type} {part} {style}");
+            Assert.That(ArmorAppearanceCatalog.AcceptsSavedStyle(definition, part, 9999), Is.False, $"{type} {part}");
+        }
+        Assert.That(ArmorAppearanceCatalog.AcceptsSavedStyle(ArmorAppearanceCatalog.Definitions[AppearanceType.Human], AppearanceArmor.Neck, 0), Is.True,
+            "the editor offers None for the neck");
+    }
+
+    [TestCase(AppearanceType.Human, AppearanceArmor.Neck, 1, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.Neck, 2, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.Torso, 1, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.LeftFoot, 2, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.LeftShin, 1, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.LeftShin, 2, 0)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.Belt, 2, 2)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.Torso, 3, 3)]
+    [TestCase(AppearanceType.Human, AppearanceArmor.Torso, 0, 0)]
+    [TestCase(AppearanceType.Droid, AppearanceArmor.Neck, 1, 0)]
+    [TestCase(AppearanceType.Droid, AppearanceArmor.Torso, 1, 0)]
+    [TestCase(AppearanceType.Droid, AppearanceArmor.Torso, 2, 0)]
+    [TestCase(AppearanceType.Droid, AppearanceArmor.LeftShin, 1, 0)]
+    [TestCase(AppearanceType.Droid, AppearanceArmor.Torso, 200, 200)]
+    public void RetainedBareStylesShowAsTheListsBareOption(AppearanceType type, AppearanceArmor part, int saved, int shown)
+    {
+        // A retained 1 or 2 looks exactly like the list's bare option, and its own picture shows a model the
+        // armor never draws.
+        Assert.That(ArmorAppearanceCatalog.DisplayedStyle(ArmorAppearanceCatalog.Definitions[type], part, saved), Is.EqualTo(shown));
+    }
+
+    private static readonly AppearanceArmor[] BareSlots =
+    {
+        AppearanceArmor.Neck, AppearanceArmor.Torso, AppearanceArmor.Pelvis, AppearanceArmor.LeftBicep,
+        AppearanceArmor.RightBicep, AppearanceArmor.LeftForearm, AppearanceArmor.RightForearm,
+        AppearanceArmor.LeftHand, AppearanceArmor.RightHand, AppearanceArmor.LeftThigh, AppearanceArmor.RightThigh,
+        AppearanceArmor.LeftShin, AppearanceArmor.RightShin, AppearanceArmor.LeftFoot, AppearanceArmor.RightFoot,
+    };
+
+    private static readonly AppearanceArmor[] ArmorParts =
+    {
+        AppearanceArmor.Neck, AppearanceArmor.Torso, AppearanceArmor.Belt, AppearanceArmor.Pelvis,
+        AppearanceArmor.LeftShoulder, AppearanceArmor.RightShoulder, AppearanceArmor.LeftBicep,
+        AppearanceArmor.RightBicep, AppearanceArmor.LeftForearm, AppearanceArmor.RightForearm,
+        AppearanceArmor.LeftHand, AppearanceArmor.RightHand, AppearanceArmor.LeftThigh, AppearanceArmor.RightThigh,
+        AppearanceArmor.LeftShin, AppearanceArmor.RightShin, AppearanceArmor.LeftFoot, AppearanceArmor.RightFoot,
+        AppearanceArmor.Robe,
+    };
 
     [Test]
     public void OnlyPlayableAppearancesAreRepaired()
@@ -109,7 +240,7 @@ public class ArmorPartAppearanceTests
         Assert.That(human, Is.EquivalentTo(new Dictionary<AppearanceArmor, int>
         {
             [AppearanceArmor.LeftThigh] = 0,
-            [AppearanceArmor.LeftShin] = 1,
+            [AppearanceArmor.LeftShin] = 0,
         }));
         Assert.That(unsupported, Is.Empty);
         Assert.That(large, Is.Empty);

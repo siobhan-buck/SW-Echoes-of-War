@@ -40,7 +40,9 @@ public class DisguiseAuditTests
         var source = $$"""
             using System;
             using System.Collections.Generic;
+            using System.Globalization;
             using System.Linq;
+            using System.Text;
             using Newtonsoft.Json;
             using static World;
 
@@ -53,6 +55,7 @@ public class DisguiseAuditTests
             {{ReadSource("Service/DisguiseService/ActivateDisguiseResult.cs").DescendantNodes().OfType<ClassDeclarationSyntax>().Single()}}
             {{ReadSource("Service/DisguiseService/DeleteRetiredDisguiseResult.cs").DescendantNodes().OfType<EnumDeclarationSyntax>().Single()}}
             {{ReadSource("Service/DisguiseService/DisguisePaymentMethod.cs").DescendantNodes().OfType<EnumDeclarationSyntax>().Single()}}
+            {{ReadSource("Service/PastedText.cs").DescendantNodes().OfType<ClassDeclarationSyntax>().Single()}}
 
             public sealed class Player : EntityBase
             {
@@ -77,6 +80,7 @@ public class DisguiseAuditTests
                 public static string GetPCPublicCDKey(uint player) => "public-cd-key";
                 public static int GetGold(uint player) => 100000;
                 public static void TakeGoldFromCreature(int amount, uint player, bool destroy) { }
+                public static void AssignCommand(uint obj, Action action) => action();
                 public static int GetPortraitId(uint player) => 10;
                 public static string GetPortraitResRef(uint player) => "baseportrait";
                 public static int GetSoundset(uint player) => 10;

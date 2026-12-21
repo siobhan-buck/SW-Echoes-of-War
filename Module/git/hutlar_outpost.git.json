@@ -24922,7 +24922,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20565
+          "value": 32131
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -24930,7 +24930,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": 0.6381359696388245
+          "value": -3.141592741012573
         },
         "BodyBag": {
           "type": "byte",
@@ -25150,15 +25150,15 @@
         },
         "X": {
           "type": "float",
-          "value": 47.18653869628906
+          "value": 47.54999923706055
         },
         "Y": {
           "type": "float",
-          "value": 21.64461135864258
+          "value": 21.39999961853027
         },
         "Z": {
           "type": "float",
-          "value": -5.7220458984375e-006
+          "value": 0.0
         }
       },
       {
@@ -25169,7 +25169,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20565
+          "value": 32131
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -25177,7 +25177,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -0.6872232556343079
+          "value": -3.141592741012573
         },
         "BodyBag": {
           "type": "byte",
@@ -25397,15 +25397,15 @@
         },
         "X": {
           "type": "float",
-          "value": 43.02102661132813
+          "value": 42.45000076293945
         },
         "Y": {
           "type": "float",
-          "value": 21.45577239990234
+          "value": 21.39999961853027
         },
         "Z": {
           "type": "float",
-          "value": -5.7220458984375e-006
+          "value": 0.0
         }
       },
       {
@@ -25416,7 +25416,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20735
+          "value": 32132
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -25424,7 +25424,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": 0.8590291738510132
+          "value": 1.570796370506287
         },
         "BodyBag": {
           "type": "byte",
@@ -25644,15 +25644,15 @@
         },
         "X": {
           "type": "float",
-          "value": 43.51619720458984
+          "value": 41.45000076293945
         },
         "Y": {
           "type": "float",
-          "value": 26.31843376159668
+          "value": 23.75
         },
         "Z": {
           "type": "float",
-          "value": 0.5799998641014099
+          "value": 0.0
         }
       },
       {
@@ -25663,7 +25663,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20735
+          "value": 32132
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -25671,7 +25671,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -2.208932161331177
+          "value": -1.570796370506287
         },
         "BodyBag": {
           "type": "byte",
@@ -25891,15 +25891,15 @@
         },
         "X": {
           "type": "float",
-          "value": 46.50365447998047
+          "value": 48.54999923706055
         },
         "Y": {
           "type": "float",
-          "value": 23.46314239501953
+          "value": 23.75
         },
         "Z": {
           "type": "float",
-          "value": 0.5799998641014099
+          "value": 0.0
         }
       },
       {
@@ -25910,7 +25910,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 63
+          "value": 32129
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -25918,7 +25918,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -1.079922437667847
+          "value": 0.0
         },
         "BodyBag": {
           "type": "byte",
@@ -26118,15 +26118,15 @@
         },
         "X": {
           "type": "float",
-          "value": 42.3228645324707
+          "value": 42.90000152587891
         },
         "Y": {
           "type": "float",
-          "value": 28.60683059692383
+          "value": 28.54999923706055
         },
         "Z": {
           "type": "float",
-          "value": -5.7220458984375e-006
+          "value": 0.0
         }
       },
       {
@@ -26137,7 +26137,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 63
+          "value": 32129
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -26145,7 +26145,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -2.307106733322144
+          "value": 0.0
         },
         "BodyBag": {
           "type": "byte",
@@ -26345,15 +26345,15 @@
         },
         "X": {
           "type": "float",
-          "value": 48.04870223999023
+          "value": 47.09999847412109
         },
         "Y": {
           "type": "float",
-          "value": 28.20135116577148
+          "value": 28.54999923706055
         },
         "Z": {
           "type": "float",
-          "value": -5.7220458984375e-006
+          "value": 0.0
         }
       },
       {
@@ -26364,7 +26364,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 4892
+          "value": 32128
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -26372,7 +26372,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -1.546252489089966
+          "value": -1.521927118301392
         },
         "BodyBag": {
           "type": "byte",
@@ -26592,15 +26592,15 @@
         },
         "X": {
           "type": "float",
-          "value": 53.39162445068359
+          "value": 52.45999908447266
         },
         "Y": {
           "type": "float",
-          "value": 13.0815019607544
+          "value": 13.02999973297119
         },
         "Z": {
           "type": "float",
-          "value": 0.7743079662322998
+          "value": 0.0
         }
       },
       {
@@ -26836,7 +26836,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 4892
+          "value": 32128
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -26844,7 +26844,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": 1.767145752906799
+          "value": 1.792453169822693
         },
         "BodyBag": {
           "type": "byte",
@@ -27064,15 +27064,15 @@
         },
         "X": {
           "type": "float",
-          "value": 42.67793655395508
+          "value": 43.81000137329102
         },
         "Y": {
           "type": "float",
-          "value": 10.97317504882813
+          "value": 11.21000003814697
         },
         "Z": {
           "type": "float",
-          "value": 0.7543113231658936
+          "value": -0.05477597936987877
         }
       },
       {
@@ -27308,7 +27308,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20105
+          "value": 32126
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -27316,7 +27316,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": 2.307106733322144
+          "value": 1.570796370506287
         },
         "BodyBag": {
           "type": "byte",
@@ -27536,15 +27536,15 @@
         },
         "X": {
           "type": "float",
-          "value": 46.49124145507813
+          "value": 48.5
         },
         "Y": {
           "type": "float",
-          "value": 26.50434494018555
+          "value": 26.10000038146973
         },
         "Z": {
           "type": "float",
-          "value": 0.5799999833106995
+          "value": 0.0
         }
       },
       {
@@ -27555,7 +27555,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20105
+          "value": 32126
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -27563,7 +27563,7 @@
         },
         "Bearing": {
           "type": "float",
-          "value": -0.9572039246559143
+          "value": -1.570796370506287
         },
         "BodyBag": {
           "type": "byte",
@@ -27783,15 +27783,15 @@
         },
         "X": {
           "type": "float",
-          "value": 43.45108413696289
+          "value": 41.5
         },
         "Y": {
           "type": "float",
-          "value": 23.45591545104981
+          "value": 26.10000038146973
         },
         "Z": {
           "type": "float",
-          "value": 0.5799999237060547
+          "value": 0.0
         }
       },
       {
@@ -29389,7 +29389,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20565
+          "value": 32127
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -29636,7 +29636,7 @@
         },
         "Appearance": {
           "type": "dword",
-          "value": 20565
+          "value": 32127
         },
         "AutoRemoveKey": {
           "type": "byte",
@@ -134118,7 +134118,7 @@
                     },
                     "ModelPart1": {
                       "type": "byte",
-                      "value": 268
+                      "value": 0
                     },
                     "Plot": {
                       "type": "byte",
@@ -233094,7 +233094,7 @@
                     }
                   },
                   {
-                    "__struct_id": 21,
+                    "__struct_id": 22,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -233253,166 +233253,7 @@
                     }
                   },
                   {
-                    "__struct_id": 21,
-                    "AddCost": {
-                      "type": "dword",
-                      "value": 10000
-                    },
-                    "BaseItem": {
-                      "type": "int",
-                      "value": 29
-                    },
-                    "Charges": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Cost": {
-                      "type": "dword",
-                      "value": 10000
-                    },
-                    "Cursed": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "DescIdentified": {
-                      "type": "cexolocstring",
-                      "value": {}
-                    },
-                    "Description": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": ""
-                      }
-                    },
-                    "Identified": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "Infinite": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "LocalizedName": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": "Blueprint: Lightsaber Boost I"
-                      }
-                    },
-                    "ModelPart1": {
-                      "type": "byte",
-                      "value": 52
-                    },
-                    "Plot": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "PropertiesList": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "ChanceAppear": {
-                            "type": "byte",
-                            "value": 100
-                          },
-                          "CostTable": {
-                            "type": "byte",
-                            "value": 3
-                          },
-                          "CostValue": {
-                            "type": "word",
-                            "value": 13
-                          },
-                          "Param1": {
-                            "type": "byte",
-                            "value": 255
-                          },
-                          "Param1Value": {
-                            "type": "byte",
-                            "value": 0
-                          },
-                          "PropertyName": {
-                            "type": "word",
-                            "value": 15
-                          },
-                          "Subtype": {
-                            "type": "word",
-                            "value": 335
-                          }
-                        }
-                      ]
-                    },
-                    "Repos_PosX": {
-                      "type": "word",
-                      "value": 6
-                    },
-                    "Repos_Posy": {
-                      "type": "word",
-                      "value": 8
-                    },
-                    "StackSize": {
-                      "type": "word",
-                      "value": 1
-                    },
-                    "Stolen": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Tag": {
-                      "type": "cexostring",
-                      "value": "RECIPE"
-                    },
-                    "TemplateResRef": {
-                      "type": "resref",
-                      "value": "recipe_dlsab1"
-                    },
-                    "VarTable": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "Name": {
-                            "type": "cexostring",
-                            "value": "RECIPES"
-                          },
-                          "Type": {
-                            "type": "dword",
-                            "value": 3
-                          },
-                          "Value": {
-                            "type": "cexostring",
-                            "value": "4801"
-                          }
-                        }
-                      ]
-                    },
-                    "xModelPart1": {
-                      "type": "word",
-                      "value": 52
-                    },
-                    "XOrientation": {
-                      "type": "float",
-                      "value": 0.0
-                    },
-                    "XPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "YOrientation": {
-                      "type": "float",
-                      "value": 1.0
-                    },
-                    "YPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "ZPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    }
-                  },
-                  {
-                    "__struct_id": 22,
+                    "__struct_id": 23,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -233571,7 +233412,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
+                    "__struct_id": 24,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -233730,7 +233571,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
+                    "__struct_id": 25,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -233889,166 +233730,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
-                    "AddCost": {
-                      "type": "dword",
-                      "value": 10000
-                    },
-                    "BaseItem": {
-                      "type": "int",
-                      "value": 29
-                    },
-                    "Charges": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Cost": {
-                      "type": "dword",
-                      "value": 10000
-                    },
-                    "Cursed": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "DescIdentified": {
-                      "type": "cexolocstring",
-                      "value": {}
-                    },
-                    "Description": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": ""
-                      }
-                    },
-                    "Identified": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "Infinite": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "LocalizedName": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": "Blueprint: Saberstaff Boost I"
-                      }
-                    },
-                    "ModelPart1": {
-                      "type": "byte",
-                      "value": 52
-                    },
-                    "Plot": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "PropertiesList": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "ChanceAppear": {
-                            "type": "byte",
-                            "value": 100
-                          },
-                          "CostTable": {
-                            "type": "byte",
-                            "value": 3
-                          },
-                          "CostValue": {
-                            "type": "word",
-                            "value": 13
-                          },
-                          "Param1": {
-                            "type": "byte",
-                            "value": 255
-                          },
-                          "Param1Value": {
-                            "type": "byte",
-                            "value": 0
-                          },
-                          "PropertyName": {
-                            "type": "word",
-                            "value": 15
-                          },
-                          "Subtype": {
-                            "type": "word",
-                            "value": 335
-                          }
-                        }
-                      ]
-                    },
-                    "Repos_PosX": {
-                      "type": "word",
-                      "value": 0
-                    },
-                    "Repos_Posy": {
-                      "type": "word",
-                      "value": 9
-                    },
-                    "StackSize": {
-                      "type": "word",
-                      "value": 1
-                    },
-                    "Stolen": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Tag": {
-                      "type": "cexostring",
-                      "value": "RECIPE"
-                    },
-                    "TemplateResRef": {
-                      "type": "resref",
-                      "value": "recipe_dsabst1"
-                    },
-                    "VarTable": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "Name": {
-                            "type": "cexostring",
-                            "value": "RECIPES"
-                          },
-                          "Type": {
-                            "type": "dword",
-                            "value": 3
-                          },
-                          "Value": {
-                            "type": "cexostring",
-                            "value": "4805"
-                          }
-                        }
-                      ]
-                    },
-                    "xModelPart1": {
-                      "type": "word",
-                      "value": 52
-                    },
-                    "XOrientation": {
-                      "type": "float",
-                      "value": 0.0
-                    },
-                    "XPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "YOrientation": {
-                      "type": "float",
-                      "value": 1.0
-                    },
-                    "YPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "ZPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    }
-                  },
-                  {
-                    "__struct_id": 23,
+                    "__struct_id": 26,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -234207,7 +233889,7 @@
                     }
                   },
                   {
-                    "__struct_id": 23,
+                    "__struct_id": 27,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -234366,7 +234048,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 28,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -234525,7 +234207,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 29,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -234684,7 +234366,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 30,
                     "AddCost": {
                       "type": "dword",
                       "value": 10000
@@ -250142,7 +249824,7 @@
                     }
                   },
                   {
-                    "__struct_id": 21,
+                    "__struct_id": 22,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -250301,166 +249983,7 @@
                     }
                   },
                   {
-                    "__struct_id": 21,
-                    "AddCost": {
-                      "type": "dword",
-                      "value": 30000
-                    },
-                    "BaseItem": {
-                      "type": "int",
-                      "value": 29
-                    },
-                    "Charges": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Cost": {
-                      "type": "dword",
-                      "value": 30000
-                    },
-                    "Cursed": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "DescIdentified": {
-                      "type": "cexolocstring",
-                      "value": {}
-                    },
-                    "Description": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": ""
-                      }
-                    },
-                    "Identified": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "Infinite": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "LocalizedName": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": "Blueprint: Lightsaber Boost II"
-                      }
-                    },
-                    "ModelPart1": {
-                      "type": "byte",
-                      "value": 52
-                    },
-                    "Plot": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "PropertiesList": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "ChanceAppear": {
-                            "type": "byte",
-                            "value": 100
-                          },
-                          "CostTable": {
-                            "type": "byte",
-                            "value": 3
-                          },
-                          "CostValue": {
-                            "type": "word",
-                            "value": 13
-                          },
-                          "Param1": {
-                            "type": "byte",
-                            "value": 255
-                          },
-                          "Param1Value": {
-                            "type": "byte",
-                            "value": 0
-                          },
-                          "PropertyName": {
-                            "type": "word",
-                            "value": 15
-                          },
-                          "Subtype": {
-                            "type": "word",
-                            "value": 335
-                          }
-                        }
-                      ]
-                    },
-                    "Repos_PosX": {
-                      "type": "word",
-                      "value": 6
-                    },
-                    "Repos_Posy": {
-                      "type": "word",
-                      "value": 8
-                    },
-                    "StackSize": {
-                      "type": "word",
-                      "value": 1
-                    },
-                    "Stolen": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Tag": {
-                      "type": "cexostring",
-                      "value": "RECIPE"
-                    },
-                    "TemplateResRef": {
-                      "type": "resref",
-                      "value": "recipe_dlsab2"
-                    },
-                    "VarTable": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "Name": {
-                            "type": "cexostring",
-                            "value": "RECIPES"
-                          },
-                          "Type": {
-                            "type": "dword",
-                            "value": 3
-                          },
-                          "Value": {
-                            "type": "cexostring",
-                            "value": "4813"
-                          }
-                        }
-                      ]
-                    },
-                    "xModelPart1": {
-                      "type": "word",
-                      "value": 52
-                    },
-                    "XOrientation": {
-                      "type": "float",
-                      "value": -1.784319584379151e-015
-                    },
-                    "XPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "YOrientation": {
-                      "type": "float",
-                      "value": 1.0
-                    },
-                    "YPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "ZPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    }
-                  },
-                  {
-                    "__struct_id": 22,
+                    "__struct_id": 23,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -250619,7 +250142,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
+                    "__struct_id": 24,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -250778,7 +250301,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
+                    "__struct_id": 25,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -250937,166 +250460,7 @@
                     }
                   },
                   {
-                    "__struct_id": 22,
-                    "AddCost": {
-                      "type": "dword",
-                      "value": 30000
-                    },
-                    "BaseItem": {
-                      "type": "int",
-                      "value": 29
-                    },
-                    "Charges": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Cost": {
-                      "type": "dword",
-                      "value": 30000
-                    },
-                    "Cursed": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "DescIdentified": {
-                      "type": "cexolocstring",
-                      "value": {}
-                    },
-                    "Description": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": ""
-                      }
-                    },
-                    "Identified": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "Infinite": {
-                      "type": "byte",
-                      "value": 1
-                    },
-                    "LocalizedName": {
-                      "type": "cexolocstring",
-                      "value": {
-                        "0": "Blueprint: Saberstaff Boost II"
-                      }
-                    },
-                    "ModelPart1": {
-                      "type": "byte",
-                      "value": 52
-                    },
-                    "Plot": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "PropertiesList": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "ChanceAppear": {
-                            "type": "byte",
-                            "value": 100
-                          },
-                          "CostTable": {
-                            "type": "byte",
-                            "value": 3
-                          },
-                          "CostValue": {
-                            "type": "word",
-                            "value": 13
-                          },
-                          "Param1": {
-                            "type": "byte",
-                            "value": 255
-                          },
-                          "Param1Value": {
-                            "type": "byte",
-                            "value": 0
-                          },
-                          "PropertyName": {
-                            "type": "word",
-                            "value": 15
-                          },
-                          "Subtype": {
-                            "type": "word",
-                            "value": 335
-                          }
-                        }
-                      ]
-                    },
-                    "Repos_PosX": {
-                      "type": "word",
-                      "value": 0
-                    },
-                    "Repos_Posy": {
-                      "type": "word",
-                      "value": 9
-                    },
-                    "StackSize": {
-                      "type": "word",
-                      "value": 1
-                    },
-                    "Stolen": {
-                      "type": "byte",
-                      "value": 0
-                    },
-                    "Tag": {
-                      "type": "cexostring",
-                      "value": "RECIPE"
-                    },
-                    "TemplateResRef": {
-                      "type": "resref",
-                      "value": "recipe_dsabst2"
-                    },
-                    "VarTable": {
-                      "type": "list",
-                      "value": [
-                        {
-                          "__struct_id": 0,
-                          "Name": {
-                            "type": "cexostring",
-                            "value": "RECIPES"
-                          },
-                          "Type": {
-                            "type": "dword",
-                            "value": 3
-                          },
-                          "Value": {
-                            "type": "cexostring",
-                            "value": "4817"
-                          }
-                        }
-                      ]
-                    },
-                    "xModelPart1": {
-                      "type": "word",
-                      "value": 52
-                    },
-                    "XOrientation": {
-                      "type": "float",
-                      "value": -7.304330751356503e-012
-                    },
-                    "XPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "YOrientation": {
-                      "type": "float",
-                      "value": 1.0
-                    },
-                    "YPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    },
-                    "ZPosition": {
-                      "type": "float",
-                      "value": -1.0
-                    }
-                  },
-                  {
-                    "__struct_id": 23,
+                    "__struct_id": 26,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -251255,7 +250619,7 @@
                     }
                   },
                   {
-                    "__struct_id": 23,
+                    "__struct_id": 27,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -251414,7 +250778,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 28,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -251573,7 +250937,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 29,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000
@@ -251732,7 +251096,7 @@
                     }
                   },
                   {
-                    "__struct_id": 24,
+                    "__struct_id": 30,
                     "AddCost": {
                       "type": "dword",
                       "value": 30000

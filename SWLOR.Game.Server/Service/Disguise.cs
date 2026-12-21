@@ -268,7 +268,7 @@ namespace SWLOR.Game.Server.Service
             if (!string.IsNullOrWhiteSpace(descriptorError))
                 return Reject(descriptorError);
 
-            biography ??= string.Empty;
+            biography = PastedText.Clean(biography);
             if (biography.Length > MaxBiographyLength)
                 return Reject($"Disguise biographies may be no longer than {MaxBiographyLength} characters.");
 
@@ -557,7 +557,9 @@ namespace SWLOR.Game.Server.Service
                     if (GetGold(player) < amount)
                         return Reject(DeleteRetiredDisguiseResult.InsufficientCredits);
 
-                    TakeGoldFromCreature(amount, player, true);
+                    // The Identity Broker calls this from its conversation window, where OBJECT_SELF is the module.
+                    // TakeGoldFromCreature takes nothing when the module runs it, so the player pays.
+                    AssignCommand(player, () => TakeGoldFromCreature(amount, player, true));
                     break;
                 case DisguisePaymentMethod.RoleplayXP:
                     amount = WipeRoleplayXPCost;
