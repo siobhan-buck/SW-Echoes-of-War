@@ -6,7 +6,7 @@ using SWLOR.Game.Server.Service.LogService;
 
 namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 {
-    public class HoloNetViewModel : GuiViewModelBase<HoloNetViewModel, GuiPayloadBase>
+    public class HoloNetBroadcastViewModel : GuiViewModelBase<HoloNetBroadcastViewModel, GuiPayloadBase>
     {
         private static readonly ApplicationSettings _appSettings = ApplicationSettings.Get();
 
@@ -82,7 +82,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
                 Log.Write(LogGroup.Chat, $"{auditAuthorName} submitted HoloNet broadcast: {message}");
 
                 SendMessageToPC(player, "HoloNet message broadcasted!");
-                Gui.ClosePlayerWindow(player, GuiWindowType.HoloNet);
+                Gui.ClosePlayerWindow(player, GuiWindowType.HolonetBroadcast);
 
                 for (var onlinePlayer = GetFirstPC(); GetIsObjectValid(onlinePlayer); onlinePlayer = GetNextPC())
                 {
@@ -99,7 +99,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition.ViewModel
 
         public Action OnClickCancel() => () =>
         {
-            Gui.TogglePlayerWindow(Player, GuiWindowType.HoloNet);
+            Gui.TogglePlayerWindow(Player, GuiWindowType.HolonetBroadcast);
         };
     }
 }

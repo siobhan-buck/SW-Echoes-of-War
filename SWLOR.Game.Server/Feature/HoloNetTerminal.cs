@@ -15,7 +15,7 @@ namespace SWLOR.Game.Server.Feature
         {
             var player = GetLastUsedBy();
             var terminal = OBJECT_SELF;
-            Gui.TogglePlayerWindow(player, GuiWindowType.HoloNet, null, terminal);
+            Gui.TogglePlayerWindow(player, GuiWindowType.HolonetBroadcast, null, terminal);
         }
     }
 }

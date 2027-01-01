@@ -241,8 +241,8 @@ public class PlayerGuideContentTests
         guideText.Should().Contain($"{Skill.StartingSkillPoints} starting SP");
         guideText.Should().Contain($"up to {Skill.APCap} AP");
 
-        guideText.Should().Contain($"costs {HoloNetViewModel.BroadcastPrice} credits");
-        guideText.Should().Contain($"limited to {HoloNetViewModel.MaxHoloNetTextLength} characters");
+        guideText.Should().Contain($"costs {HoloNetBroadcastViewModel.BroadcastPrice} credits");
+        guideText.Should().Contain($"limited to {HoloNetBroadcastViewModel.MaxHoloNetTextLength} characters");
         guideText.Should().Contain($"up to {Notes.MaxNumberOfNotes} notes");
         guideText.Should().Contain($"up to {Notes.MaxNoteLength} characters");
         guideText.Should().Contain($"up to {Notes.MaxNumberOfCategories} categories");

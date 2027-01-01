@@ -3,13 +3,13 @@ using SWLOR.Game.Server.Service.GuiService;
 
 namespace SWLOR.Game.Server.Feature.GuiDefinition
 {
-    public class HoloNetDefinition : IGuiWindowDefinition
+    public class HoloNetBroadcastDefinition : IGuiWindowDefinition
     {
-        private readonly GuiWindowBuilder<HoloNetViewModel> _builder = new();
+        private readonly GuiWindowBuilder<HoloNetBroadcastViewModel> _builder = new();
 
         public GuiConstructedWindow BuildWindow()
         {
-            _builder.CreateWindow(GuiWindowType.HoloNet)
+            _builder.CreateWindow(GuiWindowType.HolonetBroadcast)
                 .SetIsResizable(true)
                 .SetIsCollapsible(true)
                 .SetInitialGeometry(0, 0, 829f, 453f)
@@ -31,7 +31,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                     {
                         row.AddTextEdit()
                             .SetIsMultiline(true)
-                            .SetMaxLength(HoloNetViewModel.MaxHoloNetTextLength)
+                            .SetMaxLength(HoloNetBroadcastViewModel.MaxHoloNetTextLength)
                             .BindValue(model => model.HoloNetText)
                             .SetIsEnabled(true)
                             .SetHeight(300f);
@@ -43,7 +43,7 @@ namespace SWLOR.Game.Server.Feature.GuiDefinition
                         row.AddButton()
                             .BindOnClicked(model => model.OnClickSubmit())
                             .SetHeight(35f)
-                            .SetText($"Broadcast ({HoloNetViewModel.BroadcastPrice}cr)")
+                            .SetText($"Broadcast ({HoloNetBroadcastViewModel.BroadcastPrice}cr)")
                             .SetIsEnabled(true);
 
                         row.AddButton()

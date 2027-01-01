@@ -88,6 +88,7 @@ namespace SWLOR.Game.Server.Service.GuiService
         AppearancePartBrowser = 83,
         CasinoSlot = 84,
         LanguageToken = 85,
+        HolonetBroadcast = 86,
         PropertyAreaDescription = 104,
         DebugEnmity = 900,
         DebugNuiGallery = 901,
