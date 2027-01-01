@@ -2,7 +2,7 @@
   "__data_type": "UTC ",
   "Appearance_Type": {
     "type": "word",
-    "value": 10285
+    "value": 5533
   },
   "BodyBag": {
     "type": "byte",
@@ -536,7 +536,7 @@
   },
   "Tail_New": {
     "type": "dword",
-    "value": 0
+    "value": 2886
   },
   "TemplateList": {
     "type": "list",
