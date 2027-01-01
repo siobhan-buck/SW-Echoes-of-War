@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using SWLOR.Game.Server.Core;
+using SWLOR.Game.Server.Core.Async;
 using SWLOR.Game.Server.Enumeration;
 using SWLOR.Game.Server.Service.PropertyService;
+using SWLOR.Game.Server.Service.LogService;
 using SWLOR.NWN.API.NWNX;
 using SWLOR.NWN.API.NWScript.Enum;
 using SWLOR.NWN.API.NWScript.Enum.VisualEffect;
@@ -29,6 +32,7 @@ namespace SWLOR.Game.Server.Service
         private const int PartyChatMessagePrefixStrRef = 10303;
         private const string CommsChannelName = "Comms";
         private const string CommsMessagePrefix = "[Comms] ";
+        private static readonly ApplicationSettings _appSettings = ApplicationSettings.Get();
 
         public static (byte, byte, byte) OOCChatColor { get; } = (64, 64, 64);
         public static (byte, byte, byte) EmoteChatColor { get; } = (0, 255, 0);
@@ -140,8 +144,6 @@ namespace SWLOR.Game.Server.Service
                 channel == ChatChannel.PlayerParty ||
                 channel == ChatChannel.PlayerShout;
 
-            var messageToDm = channel == ChatChannel.PlayerDM;
-
             var sender = ChatPlugin.GetSender();
             var message = ChatPlugin.GetMessage().Trim();
 
@@ -150,9 +152,6 @@ namespace SWLOR.Game.Server.Service
             {
                 return;
             }
-
-            // Ignore messages on other channels.
-            if (!handledChat && !messageToDm) return;
 
             if (string.IsNullOrWhiteSpace(message))
             {
@@ -165,12 +164,32 @@ namespace SWLOR.Game.Server.Service
                 return;
             }
 
-            // Echo the message back to the player.
-            if (messageToDm)
+            // Broadcast all DM channel messages to webhook
+            if (channel == ChatChannel.PlayerDM || channel == ChatChannel.DMDM)
             {
-                ChatPlugin.SendMessage(ChatChannel.ServerMessage, "(Sent to DM) " + message, sender, sender);
+                // sender check is to filter out DMFI loaded message
+                if (sender == OBJECT_INVALID)
+                    return;
+
+                var url = _appSettings.DMChannelWebhookUrl;
+                var prefix =  GetIsDM(sender)? "GM" : GetName(sender);
+                var authorName = $"{prefix} ({GetPCPlayerName(sender)}) [{GetPCPublicCDKey(sender)}]";
+                if (!string.IsNullOrWhiteSpace(url))
+                {
+                    _ = SendDMSChannelWebhookAsync(sender, url, authorName, message);
+                }
+
+                // Echo the message back to the player in client
+                if (channel == ChatChannel.PlayerDM)
+                {
+                    ChatPlugin.SendMessage(ChatChannel.ServerMessage, "(Sent to DM) " + message, sender, sender);
+                }
                 return;
             }
+
+
+            // Ignore messages on other channels.
+            if (!handledChat) return;
 
             if (channel == ChatChannel.PlayerShout && (GetIsDM(sender) || GetIsDMPossessed(sender)))
             {
@@ -1010,6 +1029,29 @@ namespace SWLOR.Game.Server.Service
             dbPlayer.EmoteStyle = style;
             DB.Set(dbPlayer);
             return true;
+        }
+
+        private static async Task SendDMSChannelWebhookAsync(uint user, string url, string authorName, string message)
+        {
+            try
+            {
+                var userId = GetObjectUUID(user);
+                var enqueued = await BackgroundJob.EnqueueDiscordWebhook(url, authorName, message, 15105570);
+                await NwTask.SwitchToMainThread();
+
+                if (!GetIsObjectValid(user) || !GetIsPC(user) || GetObjectUUID(user) != userId)
+                    return;
+
+                if (!enqueued)
+                {
+                    Log.Write(LogGroup.Error, "Failed to queue DM channel Discord webhook.");
+                    SendMessageToPC(user, ColorToken.Red("ERROR: Unable to queue DM channel Discord webhook. Please notify an admin."));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.WriteError(ex, "DM channel Discord webhook submission failed.");
+            }
         }
     }
 }

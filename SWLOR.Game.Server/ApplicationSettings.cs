@@ -12,6 +12,7 @@ namespace SWLOR.Game.Server
         public string BugDiscordWebhookUrl { get; }
         public string HoloNetWebhookUrl { get; }
         public string DMShoutWebhookUrl { get; }
+        public string DMChannelWebhookUrl { get; }
         public string PropertyBroadcastWebhookUrl { get; }
         public string ServerNotificationWebhookUrl { get; }
         public ServerEnvironmentType ServerEnvironment { get; }
@@ -61,6 +62,7 @@ namespace SWLOR.Game.Server
             BugDiscordWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_BUG_DISCORD_WEBHOOK_URL");
             HoloNetWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_HOLONET_WEBHOOK_URL");
             DMShoutWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_DM_SHOUT_WEBHOOK_URL");
+            DMChannelWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_DM_CHANNEL_WEBHOOK_URL");
             PropertyBroadcastWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_PROPERTY_BROADCAST_WEBHOOK_URL");
             ServerNotificationWebhookUrl = Environment.GetEnvironmentVariable("SWLOR_SERVER_NOTIFICATION_WEBHOOK_URL");
 
