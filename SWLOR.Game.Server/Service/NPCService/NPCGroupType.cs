@@ -106,7 +106,7 @@ namespace SWLOR.Game.Server.Service.NPCService
         Dathomir_Squellbug = 48,
         [NPCGroup("Ssurian")]
         Dathomir_Ssurian = 49,
-        [NPCGroup("Swampland Bug")]
+        [NPCGroup("Jungle Bug")]
         Dathomir_SwamplandBug = 50,
         [NPCGroup("Kinrath Queen")]
         Dantooine_KinrathQueen = 51,
