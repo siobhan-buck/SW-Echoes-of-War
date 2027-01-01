@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Loader;
 using SWLOR.Game.Server.Extension;
+using SWLOR.Game.Server.Feature;
 using SWLOR.Game.Server.Service;
 using SWLOR.Game.Server.Service.LogService;
 using SWLOR.NWN.API;
@@ -54,6 +55,8 @@ namespace SWLOR.Game.Server.Core
 
         private void InitializeSWLORSystems()
         {
+            _ = ServerTasks.SendServerLifecycleNotification("Server boot process has started. Please wait until it is fully online before joining.");
+
             Console.WriteLine("Initializing SWLOR internal systems...");
             Environment.SetEnvironmentVariable("GAME_SERVER_CONTEXT", "true");
 
