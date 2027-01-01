@@ -61,6 +61,13 @@ namespace SWLOR.Game.Server.Feature
             _ = SendServerLifecycleNotification("Server boot process is complete. Server is fully online and available for play.");
         }
 
+        [NWNEventHandler(ScriptName.OnModulePreload)]
+        public static void ProcessBootStart()
+        {
+            _ = SendServerLifecycleNotification("Server boot process has started. Please wait until it is fully online before joining.");
+        }
+
+
         public static void SendServerLifecycleNotificationForShutdown(string message)
         {
             if (string.IsNullOrWhiteSpace(_appSettings.ServerNotificationWebhookUrl))
